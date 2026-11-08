@@ -1,0 +1,218 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ScrollView
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:fillViewport="true">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="horizontal">
+
+<androidx.constraintlayout.widget.ConstraintLayout
+    android:id="@+id/main"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    tools:context=".HomePatient">
+    
+
+    <!-- Navigation Bar
+         This is where all the customer options will live-->
+
+
+    <LinearLayout
+        android:id="@+id/linearLayout"
+        android:layout_width="match_parent"
+        android:layout_height="79dp"
+        android:background="#ffb433"
+        android:gravity="center_vertical"
+        android:orientation="horizontal"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintHorizontal_bias="0.0"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toTopOf="parent"
+        app:layout_constraintVertical_bias="0.0">
+
+        <ImageView
+            android:layout_width="70dp"
+            android:layout_height="70dp"
+            android:layout_marginStart="10dp"
+
+            android:scaleType="centerCrop"
+            android:src="@drawable/logotemp" />
+
+        <TextView
+            android:layout_width="155dp"
+            android:layout_height="49dp"
+            android:layout_gravity="bottom"
+
+            android:layout_marginStart="5dp"
+            android:fontFamily="@font/nunitosansreal"
+            android:gravity="bottom|left"
+            android:text="Dose Daily"
+            android:textColor="#000000"
+
+            android:textFontWeight="450"
+            android:textSize="25sp" />
+
+        <!-- We use a space widget to force space between two widgtets in a linear layout -->
+
+        <Space
+            android:layout_width="0dp"
+            android:layout_height="0dp"
+            android:layout_weight="1" />
+
+        <!-- Image buttons are specifically designed for buttons that only need images -->
+
+        <ImageButton
+            android:id="@+id/userButton"
+            android:layout_width="50dp"
+            android:layout_height="50dp"
+
+            android:backgroundTint="#ffb433"
+
+            android:onClick="moveToUser"
+            android:src="@drawable/account_circle"
+
+
+            android:stateListAnimator="@null" />
+
+    </LinearLayout>
+
+
+    <!-- Page Widgets -->
+
+
+    <TextView
+        android:id="@+id/textView"
+        android:layout_width="363dp"
+        android:layout_height="173dp"
+
+        android:background="#7bc9bf"
+        android:elevation="8dp"
+        android:fontFamily="@font/nunitosansreal"
+
+        android:gravity="center"
+        android:text="Patient"
+        android:textColor="#000000"
+        android:textFontWeight="450"
+        android:textSize="25sp"
+
+        app:cornerRadius="30dp"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toBottomOf="@+id/linearLayout"
+        app:layout_constraintVertical_bias="0.026" />
+
+    <TextView
+        android:id="@+id/textView3"
+
+        android:layout_width="375dp"
+        android:layout_height="42dp"
+        android:elevation="8dp"
+
+        android:fontFamily="@font/nunitosansreal"
+        android:gravity="center"
+        android:text="Schedule"
+        android:textColor="#000000"
+        android:textFontWeight="450"
+
+        android:textSize="25sp"
+        app:cornerRadius="20dp"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toBottomOf="@+id/textView"
+        app:layout_constraintVertical_bias="0.032" />
+
+    <Spinner
+        android:id="@+id/userTypeSpinner"
+        android:layout_width="355dp"
+
+        android:layout_height="45dp"
+        android:layout_marginTop="18dp"
+
+        android:background="@drawable/spinner_background"
+
+        android:entries="@array/date_picker"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toBottomOf="@+id/textView3"
+        app:layout_constraintVertical_bias="0.007" />
+
+    <TextView
+        android:id="@+id/DateView1"
+
+        android:layout_width="362dp"
+        android:layout_height="41dp"
+
+        android:layout_marginTop="32dp"
+        android:elevation="8dp"
+        android:fontFamily="@font/nunitosansreal"
+        android:gravity="left|center_vertical"
+        android:text="Monday - 11/7"
+
+        android:textColor="#000000"
+        android:textFontWeight="450"
+        android:textSize="16sp"
+        app:cornerRadius="20dp"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintHorizontal_bias="0.51"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toBottomOf="@+id/userTypeSpinner" />
+    <!--
+       Recycler view is the container that our cards will live inside
+       -we then have to create a card XML layout that we use to populate dynamically
+       with JAVA when we get data from the server
+       -->
+    
+    <androidx.recyclerview.widget.RecyclerView
+        android:id="@+id/RecyclerOne"
+        android:layout_width="362dp"
+        android:layout_height="300dp"
+        android:layout_marginTop="4dp"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintHorizontal_bias="0.51"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toBottomOf="@+id/DateView1"
+        app:layout_constraintVertical_bias="0.0" />
+
+    <Button
+        android:id="@+id/AddMedButton"
+        android:layout_width="363dp"
+
+        android:layout_height="62dp"
+        android:backgroundTint="#ffb433"
+
+        android:drawableLeft="@drawable/add_circle"
+        android:elevation="8dp"
+        android:fontFamily="@font/nunitosansreal"
+
+        android:onClick="moveToAddMed"
+
+        android:stateListAnimator="@null"
+        android:text="Add Med"
+        android:textColor="#000000"
+        android:textFontWeight="450"
+        android:textSize="18sp"
+
+
+        app:cornerRadius="12dp"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toTopOf="parent"
+        app:layout_constraintVertical_bias="0.981" />
+
+
+</androidx.constraintlayout.widget.ConstraintLayout>
+    </LinearLayout>
+
+</ScrollView>
