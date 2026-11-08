@@ -28,9 +28,12 @@ import javax.net.ssl.HttpsURLConnection;
                     public void onSuccess(JSONObject response) {
                         //here you put whatever you want for the success, I will be sending the JSON into databuilder class that will
                         generate client size data storage
+
+                        System.out.println("SUCCESS RESPONSE: " + response);
                     }
                     @Override
                     public void onError(String error) {
+                        System.out.println("API ERROR: " + error);
 
                     }
                 }
@@ -142,7 +145,7 @@ public class apiHandler {
         //3 NOW WE RECIEVE THE RESPONSE
             //get the code to check the connection
             int responseCode = connection.getResponseCode();
-            System.out.println("HTTP STATUS: " + responseCode);
+            System.out.println("from APIHANDLER HTTP STATUS: " + responseCode);
             //initialize the variable for the response
             InputStream serverResponse;
             //check response code

@@ -31,7 +31,7 @@ public class LoginActivity extends AppCompatActivity {
             return insets;
         });
 
-        et1 = findViewById(R.id.usernameInput);
+        et1 = findViewById(R.id.emailInput);
         et2 = findViewById(R.id.passInput);
         errorMessage = findViewById(R.id.errorTextView);
     }
@@ -50,14 +50,14 @@ public class LoginActivity extends AppCompatActivity {
     //build out JSON containing the info for the
 
         //grab the actual string values from the widgets that client inputed
-        String usernameInput = et1.getText().toString();
+        String emailInput = et1.getText().toString();
         String passwordInput = et2.getText().toString();
 
         //build out JSON with the request
         JSONObject userInfo = new JSONObject();
         //populate JSON (JAVA demands try catch for everything because compiled)
         try {
-            userInfo.put("username", usernameInput);
+            userInfo.put("email", emailInput);
             userInfo.put("password", passwordInput);
         } catch (JSONException error){
             error.printStackTrace();
