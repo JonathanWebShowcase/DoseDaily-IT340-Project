@@ -96,9 +96,9 @@
 
     <TextView
         android:id="@+id/errorTextView"
-        android:layout_width="289dp"
+        android:layout_width="292dp"
 
-        android:layout_height="45dp"
+        android:layout_height="229dp"
         android:fontFamily="@font/nunitosansreal"
         android:gravity="start"
 
@@ -109,9 +109,10 @@
         app:cornerRadius="12dp"
         app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintHorizontal_bias="0.495"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toTopOf="parent"
-        app:layout_constraintVertical_bias="0.479" />
+        app:layout_constraintVertical_bias="0.595" />
 
     <Button
         android:id="@+id/loginButtonPage"

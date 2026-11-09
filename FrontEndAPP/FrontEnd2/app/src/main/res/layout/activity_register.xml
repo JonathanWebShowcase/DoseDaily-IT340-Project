@@ -1,0 +1,256 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ScrollView
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:fillViewport="true"
+    android:clipToPadding="false"
+    android:id="@+id/scrollView">
+
+    <androidx.constraintlayout.widget.ConstraintLayout
+        android:id="@+id/main"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        tools:context=".RegisterActivity">
+
+        <ImageView
+            android:id="@+id/medicationImage"
+            android:layout_width="93dp"
+            android:layout_height="93dp"
+            android:layout_marginTop="24dp"
+            android:contentDescription="Medication image"
+            android:scaleType="centerCrop"
+            android:src="@drawable/logotemp"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintTop_toTopOf="parent" />
+
+        <TextView
+            android:id="@+id/textView4"
+            android:layout_width="289dp"
+            android:layout_height="45dp"
+            android:layout_marginTop="16dp"
+            android:fontFamily="@font/nunitosansreal"
+            android:gravity="center"
+            android:text="Register"
+            android:textColor="#000000"
+            android:textFontWeight="450"
+            android:textSize="25sp"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintTop_toBottomOf="@+id/medicationImage" />
+
+        <EditText
+            android:id="@+id/firstNameInput"
+            android:singleLine="true"
+            android:layout_width="356dp"
+            android:layout_height="47dp"
+            android:layout_marginTop="20dp"
+            android:background="@drawable/rounded_input"
+            android:elevation="4dp"
+            android:fontFamily="@font/nunitosansreal"
+            android:gravity="start|center"
+            android:hint="First Name"
+            android:paddingStart="12dp"
+            android:textColor="#000000"
+            android:textFontWeight="450"
+            android:textSize="14sp"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintTop_toBottomOf="@+id/textView4" />
+
+        <TextView
+            android:id="@+id/firstNameConfMess"
+            android:layout_width="356dp"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="16dp"
+            android:fontFamily="@font/nunitosansreal"
+            android:gravity="start"
+            android:textColor="#eb0c0f"
+            android:textFontWeight="450"
+            android:textSize="14sp"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintHorizontal_bias="0.509"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintTop_toBottomOf="@+id/firstNameInput" />
+
+        <EditText
+            android:id="@+id/lastNameInput"
+            android:singleLine="true"
+            android:layout_width="356dp"
+            android:layout_height="47dp"
+            android:layout_marginTop="16dp"
+            android:background="@drawable/rounded_input"
+            android:elevation="4dp"
+            android:fontFamily="@font/nunitosansreal"
+            android:gravity="start|center"
+            android:hint="Last Name"
+            android:paddingStart="12dp"
+            android:textColor="#000000"
+            android:textFontWeight="450"
+            android:textSize="14sp"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintHorizontal_bias="0.49"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintTop_toBottomOf="@+id/firstNameConfMess" />
+
+        <TextView
+            android:id="@+id/lastNameConfMess"
+            android:layout_width="356dp"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="16dp"
+            android:fontFamily="@font/nunitosansreal"
+            android:gravity="start"
+
+            android:textColor="#eb0c0f"
+            android:textFontWeight="450"
+            android:textSize="14sp"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintHorizontal_bias="0.509"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintTop_toBottomOf="@+id/lastNameInput" />
+
+        <EditText
+            android:id="@+id/emailInput"
+            android:singleLine="true"
+            android:layout_width="356dp"
+            android:layout_height="47dp"
+            android:layout_marginTop="16dp"
+            android:background="@drawable/rounded_input"
+            android:elevation="4dp"
+            android:fontFamily="@font/nunitosansreal"
+            android:gravity="start|center"
+            android:hint="Email Address"
+            android:paddingStart="12dp"
+            android:textColor="#000000"
+            android:textFontWeight="450"
+            android:textSize="14sp"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintHorizontal_bias="0.509"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintTop_toBottomOf="@+id/lastNameConfMess" />
+
+        <TextView
+            android:id="@+id/emailConfMess"
+            android:layout_width="356dp"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="16dp"
+            android:fontFamily="@font/nunitosansreal"
+            android:gravity="start"
+            android:textColor="#eb0c0f"
+            android:textFontWeight="450"
+            android:textSize="14sp"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintHorizontal_bias="0.509"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintTop_toBottomOf="@+id/emailInput" />
+
+        <EditText
+            android:id="@+id/passInput"
+            android:singleLine="true"
+            android:layout_width="356dp"
+            android:layout_height="47dp"
+            android:layout_marginTop="16dp"
+            android:background="@drawable/rounded_input"
+            android:elevation="4dp"
+            android:fontFamily="@font/nunitosansreal"
+            android:gravity="start|center"
+            android:hint="Password"
+            android:inputType="textPassword"
+            android:paddingStart="12dp"
+            android:textColor="#000000"
+            android:textFontWeight="450"
+            android:textSize="14sp"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintHorizontal_bias="0.509"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintTop_toBottomOf="@+id/emailConfMess" />
+
+        <TextView
+            android:id="@+id/passwordMess"
+            android:layout_width="356dp"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="16dp"
+            android:fontFamily="@font/nunitosansreal"
+            android:gravity="start"
+            android:textColor="#eb0c0f"
+            android:textFontWeight="450"
+            android:textSize="14sp"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintHorizontal_bias="0.49"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintTop_toBottomOf="@+id/passInput" />
+
+        <EditText
+            android:id="@+id/passConfInput"
+            android:singleLine="true"
+            android:layout_width="356dp"
+            android:layout_height="47dp"
+            android:layout_marginTop="16dp"
+            android:background="@drawable/rounded_input"
+            android:elevation="4dp"
+            android:fontFamily="@font/nunitosansreal"
+            android:gravity="start|center"
+            android:hint="Confirm Password"
+            android:inputType="textPassword"
+            android:paddingStart="12dp"
+            android:textColor="#000000"
+            android:textFontWeight="450"
+            android:textSize="14sp"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintHorizontal_bias="0.509"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintTop_toBottomOf="@+id/passwordMess" />
+
+        <TextView
+            android:id="@+id/passwordConfMess"
+            android:layout_width="356dp"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="16dp"
+            android:fontFamily="@font/nunitosansreal"
+            android:gravity="start"
+            android:textColor="#eb0c0f"
+            android:textFontWeight="450"
+            android:textSize="14sp"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintHorizontal_bias="0.49"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintTop_toBottomOf="@+id/passConfInput" />
+
+        <Spinner
+            android:id="@+id/userTypeSpinner"
+            android:layout_width="356dp"
+            android:layout_height="47dp"
+            android:layout_marginTop="16dp"
+            android:background="@drawable/spinner_background"
+            android:entries="@array/account_type"
+            android:textSize="14sp"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintTop_toBottomOf="@+id/passwordConfMess" />
+
+        <Button
+            android:id="@+id/registerButtonPage"
+            android:onClick="registerClicked"
+            android:layout_width="238dp"
+            android:layout_height="53dp"
+            android:layout_marginTop="32dp"
+            android:layout_marginBottom="32dp"
+            android:backgroundTint="#ffb433"
+            android:elevation="8dp"
+            android:fontFamily="@font/nunitosansreal"
+            android:stateListAnimator="@null"
+            android:text="Register"
+            android:textColor="#000000"
+            android:textFontWeight="450"
+            android:textSize="18sp"
+            app:cornerRadius="12dp"
+            app:layout_constraintBottom_toBottomOf="parent"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintTop_toBottomOf="@+id/userTypeSpinner" />
+
+    </androidx.constraintlayout.widget.ConstraintLayout>
+</ScrollView>

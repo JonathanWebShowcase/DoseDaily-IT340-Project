@@ -15,6 +15,8 @@ import androidx.core.view.WindowInsetsCompat;
 import org.json.JSONException;
 import org.json.JSONObject;
 
+import java.util.regex.Pattern;
+
 import customJava.apiHandler;
 
 public class LoginActivity extends AppCompatActivity {
@@ -36,25 +38,70 @@ public class LoginActivity extends AppCompatActivity {
         errorMessage = findViewById(R.id.errorTextView);
     }
 
-    //Grab references to the Edit Text widgets of the login page
+//Grab references to the Edit Text widgets of the login page
     EditText et1;
     EditText et2;
     TextView errorMessage;
+    String errorText;
 
-    //login method called to view
+// 1) Login Button will grab the input and check for validity
     public void loginAttemptPage(View view){
 
+        //grab the actual string values from the widgets that client inputed
+        String emailInput = et1.getText().toString().trim();
+        String passwordInput = et2.getText().toString().trim();
+
+        //Email Regular Expression (an @ symbol and must have .com|.edu|.org)
+        String emailRegex = "^[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\\.(com|edu|org)$";
+        //Password Regular Expression (minimum of 1 Upper, 1 Lower, 1 Symbol, 1 Number)
+        String passwordRegex = "^(?=.*[a-z])(?=.*[A-Z])(?=.*\\d)(?=.*[@$!%*?&])[A-Za-z\\d@$!%*?&]{8,}$";
+
+        //check if email matches
+        if (Pattern.matches(emailRegex, emailInput) == false){
+            //Prepare error
+            errorText = "Invalid Email Input\nPlease enter a valid email ending in .com, .edu, or .org";
+            //set the text view to the error
+            errorMessage.setText(errorText);
+            //exit the code
+            return;
+        }
+
+        //check if password matches
+        if (Pattern.matches(passwordRegex, passwordInput) == false){
+            //Prepare error
+            errorText = "Password Input Must Have\n-------------------\n \n1 Symbol \n1 Uppercase \n1 Lowercase \n1 Number \n8 Characters Long";
+            //set the text view to the error
+            errorMessage.setText(errorText);
+            //exit the code
+            return;
+        }
+// 2) Call the API caller with valid data to send to the server
+        loginAPIcaller(emailInput, passwordInput);
+    }
+
+
+// 3) Handle the API call to the server
+    public void loginAPIcaller(String emailInput, String passwordInput){
         //make new variable for API class I made
         apiHandler apiCall = new apiHandler();
 
-    //build out JSON containing the info for the
-
-        //grab the actual string values from the widgets that client inputed
-        String emailInput = et1.getText().toString();
-        String passwordInput = et2.getText().toString();
-
         //build out JSON with the request
         JSONObject userInfo = new JSONObject();
+        /*
+            EXPECTED OUTPUT
+            {
+                "email" => x,
+                "password" => y
+            }
+
+            EXPECTED INPUT
+            {
+                "token" => a,
+                "firstname" => b,
+                "userID" => c,
+                "type" => d
+            }
+         */
         //populate JSON (JAVA demands try catch for everything because compiled)
         try {
             userInfo.put("email", emailInput);
@@ -63,18 +110,16 @@ public class LoginActivity extends AppCompatActivity {
             error.printStackTrace();
         }
 
-        System.out.println("USER INFO: " + userInfo.toString());
 
         //make the call
-        apiCall.makeServerCall("test.php", "POST", userInfo, new apiHandler.ApiResponseHandler() {
+        apiCall.makeServerCall("login.php", "POST", userInfo, new apiHandler.ApiResponseHandler() {
+// 4) Call the method that moves users based on what kind of account
                     @Override
                     public void onSuccess(JSONObject response) {
                         //feed in the response from the server to the moveActivities method
                         System.out.println("SUCCESS RESPONSE: " + response);
                         moveActivities(response);
-
-
-                        //normally
+// 5) Build Out local cache for the user
                         //feed JSON into builder
                         //make reference to the data built
                         //send that data to the moveActivities to check what account type
@@ -90,7 +135,18 @@ public class LoginActivity extends AppCompatActivity {
         );
     }
 
+// 6) activity to move user to the right activity
     public void moveActivities(JSONObject response){
+
+        /*
+            EXPECTED INPUT
+            {
+                "token" => x,
+                "firstname" => y,
+                "userID" = z,
+                "type" => a
+            }
+         */
         //Grab the data from the JSON
         String type = response.optString("type");
         //decide which activity to load

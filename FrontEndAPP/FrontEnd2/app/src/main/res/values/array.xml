@@ -1,0 +1,35 @@
+<resources>
+    <!-- Build In Array Value For Permanent SpinnerView
+      These are better for spinner values that are constant and not java generated -->
+
+    <!-- Date For HomePage -->
+    <string-array name="date_picker">
+        <item>Sunday</item>
+        <item>Monday</item>
+        <item>Tuesday</item>
+        <item>Wednesday</item>
+        <item>Thursday</item>
+        <item>Friday</item>
+        <item>Saturday</item>
+    </string-array>
+
+    <!-- Medication Frequency -->
+    <string-array name="medication_frequencies">
+        <item>Frequency: Once daily</item>
+        <item>Frequency: Twice daily</item>
+        <item>Frequency: Three times daily</item>
+    </string-array>
+
+    <!-- Register Account Options -->
+    <string-array name="account_type">
+        <item>Patient</item>
+        <item>Caregiver</item>
+    </string-array>
+
+    <!-- Photo Options -->
+    <string-array name="photo_options">
+        <item>Take a Photo</item>
+        <item>Choose from Gallery</item>
+    </string-array>
+
+</resources>
