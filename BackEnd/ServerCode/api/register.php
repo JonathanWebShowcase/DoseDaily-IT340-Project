@@ -65,6 +65,8 @@ elseif($_SERVER["REQUEST_METHOD"] === "POST") {
 
         //check if the CLEAN Json is there
         if ($cleanJSON){
+                //check if the email you are trying to work with is taken
+                checkEmailExists($pdo, $cleanJSON["email"]);
                 //call the function to make PDO request
                 $dbresponse = attemptRegister($pdo, $cleanJSON);
         }
@@ -231,6 +233,25 @@ function serverReturn($dbresponse){
                 //send data back and exit
                 echo json_encode($badRequest);
                 exit;
+        }
+}
+
+//function to check if the email is already registered since you dont want duplicate accounts 
+function checkEmailExists($pdo, $email) {
+        //prepare the SQL that checks the DB for any existing emails
+        $stmt = $pdo->prepare("SELECT id FROM users WHERE email = :email LIMIT 1");
+        $stmt->execute([":email" => $email]);
+        //response from DB
+        $emailRes = $stmt->fetch(PDO::FETCH_ASSOC);
+        if ($emailRes) {
+                //code 409 will return a conflict for the user 
+                http_response_code(409); 
+                echo json_encode([
+                        "success" => false,
+                        "message" => "That username is already taken. Please choose another."
+                ]);
+                //Exit the script if it finds a match
+                exit();
         }
 }
 
