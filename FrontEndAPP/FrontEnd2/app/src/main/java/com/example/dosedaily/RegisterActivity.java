@@ -69,6 +69,7 @@ public class RegisterActivity extends AppCompatActivity {
         emailMessBox = findViewById(R.id.emailConfMess);
         passMessBox = findViewById(R.id.passwordMess);
         passConfMessBox = findViewById(R.id.passwordConfMess);
+        finalMessageBox = findViewById(R.id.bigErrorMessage);
 
         //Assign Spinner XML reference
         typeSpinner = findViewById(R.id.userTypeSpinner);
@@ -93,6 +94,7 @@ public class RegisterActivity extends AppCompatActivity {
     TextView emailMessBox;
     TextView passMessBox;
     TextView passConfMessBox;
+    TextView finalMessageBox;
 
     //Empty String to fill stuff
     String errorMessage;
@@ -240,11 +242,12 @@ public class RegisterActivity extends AppCompatActivity {
                         }
                         @Override
                         public void onError(int errorCode, String error) {
+                            //if the error is 409 meaning the email already exists give a proper response ot the user
                             if (errorCode == 409){
-                                //if the error is 409 meaning the email already exists give a proper response ot the user
                                 emailMessBox.setText("Email Already In Use");
                             }else{
                                 //on all other errors print to the system
+                                finalMessageBox.setText("Error Creating Account");
                                 System.out.println("API ERROR: " + error);
                             }
 

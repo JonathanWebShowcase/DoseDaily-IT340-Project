@@ -6,6 +6,9 @@ import java.io.BufferedReader;
 import java.io.InputStream;
 import java.io.InputStreamReader;
 import java.io.OutputStream;
+import java.net.CookieHandler;
+import java.net.CookieManager;
+import java.net.CookiePolicy;
 import java.net.HttpURLConnection;
 import java.net.URL;
 import java.nio.charset.StandardCharsets;
@@ -39,6 +42,7 @@ import javax.net.ssl.HttpsURLConnection;
                 }
         );
 
+        FOR GET REQUESTS YOU NEED TO SPECIFY NULL
  */
 public class apiHandler {
     //Variables for the thing
@@ -67,6 +71,36 @@ public class apiHandler {
         void onError(int responseCode, String error);
 
     }
+
+    /*
+        This section will deal with handling cookie responses. So java has a built in tool kit for handling
+        cookie interactions with the server but we need to make sure it happens here
+
+        Remember cookies are part of the whole HTTP communication process
+        user sends something to server
+        server creates session and stores the cookie
+        user stores the cookie and sends it back with subsequent responses
+
+        COOKIES ARE SEND AUTOMATICALLY WITH EVERY SUBSEQUENT REQUEST TO THE SERVER ONCE CAUGHT
+
+     */
+
+    //This will actually create the cookie manager object that will manage the HTTP cookie information
+    //We need this to be static because we dont want every use of the apiHandler to create a brand new cookie manager
+    private static CookieManager cookieObject = new CookieManager();
+    //then we need to configure the cookie manager object
+    static {
+        //This tells JAVA which kinds of cookies it should accept. here it says cookies from the server that gave the request
+        cookieObject.setCookiePolicy(
+                CookiePolicy.ACCEPT_ORIGINAL_SERVER
+        );
+
+        //This tells JAVA that this cookieObject object should be the default cookie handler that JAVA uses
+        //
+        CookieHandler.setDefault(cookieObject);
+
+    }
+
 
     //create method that handles the asynchronous executor and calls the method we built that makes the request
     public void makeServerCall(String endpoint, String requestType, JSONObject dataToSend, ApiResponseHandler handler){

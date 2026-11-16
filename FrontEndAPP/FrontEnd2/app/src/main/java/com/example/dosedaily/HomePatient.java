@@ -10,6 +10,10 @@ import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowCompat;
 import androidx.core.view.WindowInsetsCompat;
 
+import org.json.JSONObject;
+
+import customJava.apiHandler;
+
 public class HomePatient extends AppCompatActivity {
 
     @Override
@@ -22,7 +26,31 @@ public class HomePatient extends AppCompatActivity {
             v.setPadding(systemBars.left, systemBars.top, systemBars.right, systemBars.bottom);
             return insets;
         });
+
+// 1) Make a GET request to the server to get the data from the client
+        apiHandler apiCall = new apiHandler();
+
+        //make the call
+        apiCall.makeServerCall("checkSession.php", "GET",null, new apiHandler.ApiResponseHandler() {
+                    // 4) Call the method that moves users based on what kind of account
+                    @Override
+                    public void onSuccess(JSONObject response) {
+                        //feed in the response from the server to the moveActivities method
+                        System.out.println("SUCCESS RESPONSE: " + response);
+                    }
+                    @Override
+                    public void onError(int errorCode, String error) {
+                        System.out.println("API ERROR CODE: " + errorCode);
+                        System.out.println("API ERROR: " + error);
+                    }
+
+                }
+        );
+
+
     }
+
+
 
     //method to move user to add medication activity
     public void moveToAddMed(View view){

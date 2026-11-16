@@ -231,6 +231,21 @@
             app:layout_constraintStart_toStartOf="parent"
             app:layout_constraintTop_toBottomOf="@+id/passwordConfMess" />
 
+        <TextView
+            android:id="@+id/bigErrorMessage"
+            android:layout_width="356dp"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="16dp"
+            android:fontFamily="@font/nunitosansreal"
+            android:gravity="start"
+            android:textColor="#eb0c0f"
+            android:textFontWeight="450"
+            android:textSize="14sp"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintHorizontal_bias="0.51"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintTop_toBottomOf="@+id/userTypeSpinner" />
+
         <Button
             android:id="@+id/registerButtonPage"
             android:onClick="registerClicked"
