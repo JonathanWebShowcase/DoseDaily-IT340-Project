@@ -44,7 +44,7 @@ public class apiHandler {
     //Variables for the thing
 
     //Base URL that points to the server, this will get changed alot depending on which network im using to test the server
-    String BASE_URL = "http:/127.0.0.1:8080/";
+    String BASE_URL = "http:/192.168.80.20:8080/";
 
     //This is the string that will be used to hold the request type as a string POST GET PUT DELETE
     String requestType;
@@ -64,7 +64,7 @@ public class apiHandler {
         void onSuccess(JSONObject response);
 
         //method that gives us a skeleton for what happens when theres a error
-        void onError(String error);
+        void onError(int responseCode, String error);
 
     }
 
@@ -187,7 +187,7 @@ public class apiHandler {
                 handler.onSuccess(jsonResponse);
             } else {
                 //else error handle
-                handler.onError("HTTP ERROR: " + responseCode);
+                handler.onError(responseCode, jsonResponse.optString("message"));
             }
 
             //end the connection
@@ -196,8 +196,9 @@ public class apiHandler {
 
         } catch (Exception error){
             error.printStackTrace();
-            //call the error handler we make above
-            handler.onError(error.toString());
+            //call the error handler we make above if theres an error beyond the code responses
+            //we use -1 to signify the response was something beyond codes like malformed JSON or a JAVA error
+            handler.onError(-1, error.toString());
         }
 
     }

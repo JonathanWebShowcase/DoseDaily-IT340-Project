@@ -239,8 +239,14 @@ public class RegisterActivity extends AppCompatActivity {
 // 4) Move User to the home page
                         }
                         @Override
-                        public void onError(String error) {
-                            System.out.println("API ERROR: " + error);
+                        public void onError(int errorCode, String error) {
+                            if (errorCode == 409){
+                                //if the error is 409 meaning the email already exists give a proper response ot the user
+                                emailMessBox.setText("Email Already In Use");
+                            }else{
+                                //on all other errors print to the system
+                                System.out.println("API ERROR: " + error);
+                            }
 
                         }
 

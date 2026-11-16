@@ -125,7 +125,7 @@ public class LoginActivity extends AppCompatActivity {
                         //send that data to the moveActivities to check what account type
                     }
                     @Override
-                    public void onError(String error) {
+                    public void onError(int errorCode, String error) {
                         errorMessage.setText("Invalid User");
                         System.out.println("API ERROR: " + error);
 
