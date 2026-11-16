@@ -81,7 +81,7 @@
 
     <Button
         android:id="@+id/logoutButton"
-        android:onClick="tryAPICall"
+        android:onClick="logUserOut"
 
         android:layout_width="224dp"
         android:layout_height="58dp"

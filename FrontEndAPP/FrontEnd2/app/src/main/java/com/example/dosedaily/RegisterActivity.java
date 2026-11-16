@@ -209,7 +209,6 @@ public class RegisterActivity extends AppCompatActivity {
 
             EXPECTED INPUT
             {
-                "token" => a,
                 "firstname" => b,
                 "userID" => c,
                 "type" => d
@@ -234,11 +233,8 @@ public class RegisterActivity extends AppCompatActivity {
                         public void onSuccess(JSONObject response) {
                             //feed in the response from the server to the moveActivities method
                             System.out.println("SUCCESS RESPONSE: " + response);
+// 3) Move User to the home page
                             moveActivities(response);
-// 3) Build Out local cache for the user
-
-
-// 4) Move User to the home page
                         }
                         @Override
                         public void onError(int errorCode, String error) {
@@ -287,7 +283,6 @@ public class RegisterActivity extends AppCompatActivity {
                 /*
                     Expected response SAME FOR REGISTER
                     {
-                        "token" => x,
                         "firstname" => y,
                         "userID" = z,
                         "type" => a

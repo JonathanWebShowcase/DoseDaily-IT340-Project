@@ -119,10 +119,6 @@ public class LoginActivity extends AppCompatActivity {
                         //feed in the response from the server to the moveActivities method
                         System.out.println("SUCCESS RESPONSE: " + response);
                         moveActivities(response);
-// 5) Build Out local cache for the user
-                        //feed JSON into builder
-                        //make reference to the data built
-                        //send that data to the moveActivities to check what account type
                     }
                     @Override
                     public void onError(int errorCode, String error) {
@@ -135,13 +131,12 @@ public class LoginActivity extends AppCompatActivity {
         );
     }
 
-// 6) activity to move user to the right activity
+// 5) activity to move user to the right activity
     public void moveActivities(JSONObject response){
 
         /*
             EXPECTED INPUT
             {
-                "token" => x,
                 "firstname" => y,
                 "userID" = z,
                 "type" => a
@@ -156,6 +151,15 @@ public class LoginActivity extends AppCompatActivity {
                     LoginActivity.this,
                     HomePatient.class
             );
+
+            //We need to set up flags which tells android to clear the activity stack before this so users cant go backwards
+            patientLogin.setFlags(
+                    //sets this the HomePatient as the new root of the tasks
+                    Intent.FLAG_ACTIVITY_NEW_TASK |
+                    //clears the previous stack so users cant go back
+                    Intent.FLAG_ACTIVITY_CLEAR_TASK
+            );
+
             //actually calls the thing
             startActivity(patientLogin);
         }
@@ -164,6 +168,14 @@ public class LoginActivity extends AppCompatActivity {
             Intent caregiverLogin = new Intent(
                     LoginActivity.this,
                     HomeCaregiver.class
+            );
+
+            //We need to set up flags which tells android to clear the activity stack before this so users cant go backwards
+            caregiverLogin.setFlags(
+                    //sets this the caregiver Page as the new root of the tasks
+                    Intent.FLAG_ACTIVITY_NEW_TASK |
+                    //clears the previous stack so users cant go back
+                    Intent.FLAG_ACTIVITY_CLEAR_TASK
             );
 
             startActivity(caregiverLogin);

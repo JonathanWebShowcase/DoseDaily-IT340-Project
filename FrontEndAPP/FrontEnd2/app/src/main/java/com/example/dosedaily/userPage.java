@@ -39,7 +39,24 @@ public class userPage extends AppCompatActivity {
         startActivity(moveToLinkAccountIntent);
     }
 
-    public void tryAPICall(View view){
+    public void logUserOut(View view){
+        //create an object of the API handler class we made
+        apiHandler apiCall = new apiHandler();
+
+        //make the call
+        apiCall.makeServerCall("logout.php", "GET",null, new apiHandler.ApiResponseHandler() {
+                    // 4) Call the method that moves users based on what kind of account
+                    @Override
+                    public void onSuccess(JSONObject response) {
+
+                    }
+                    @Override
+                    public void onError(int errorCode, String error) {
+
+                    }
+
+                }
+        );
 
     }
 

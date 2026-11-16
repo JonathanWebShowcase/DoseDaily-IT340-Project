@@ -10,6 +10,10 @@ import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowCompat;
 import androidx.core.view.WindowInsetsCompat;
 
+import org.json.JSONObject;
+
+import customJava.apiHandler;
+
 public class MainActivity extends AppCompatActivity {
 
     @Override
@@ -22,8 +26,35 @@ public class MainActivity extends AppCompatActivity {
             v.setPadding(systemBars.left, systemBars.top, systemBars.right, systemBars.bottom);
             return insets;
         });
+// 1) Make a GET request to the server to check if the users session is valid while the app is first loading
+        //create the object
+        apiHandler apiCall = new apiHandler();
+
+        //make the call
+        apiCall.makeServerCall("checkSession.php", "GET",null, new apiHandler.ApiResponseHandler() {
+                    @Override
+                    public void onSuccess(JSONObject response) {
+                        //feed in the response from the server to the moveActivities method
+                        System.out.println("MAIN ACTIVITY SUCCESS RESPONSE: " + response);
+
+                        //move user to their corresponding stuff
+                        loggedUserMove(response);
+                    }
+                    @Override
+                    public void onError(int errorCode, String error) {
+                        System.out.println("API ERROR CODE: " + errorCode);
+                        System.out.println("API ERROR: " + error);
+
+                        if (errorCode == 401){
+                            //keep user here as they arnt authenticated
+                        }
+                    }
+
+                }
+        );
     }
 
+// NON LOGGED IN
     //Method that moves user to the Login Activity (bundle of XML and JAVA)
     public void openLogin(View view){
 
@@ -48,6 +79,51 @@ public class MainActivity extends AppCompatActivity {
 
         //actually perform the moving using the intent
         startActivity(registerIntent);
+    }
+
+//LOGGED IN USERS - move to HomePage
+    public void loggedUserMove(JSONObject response){
+    //Grab the data from the JSON
+        String type = response.optString("type");
+
+    //Set up intents for the method
+        //this is the intent for moving onto the login Activity
+        Intent patientHomePage = new Intent(
+            MainActivity.this,
+                HomePatient.class
+        );
+
+        //We need to set up flags which tells android to clear the activity stack before this so users cant go backwards
+        patientHomePage.setFlags(
+                //sets this the HomePatient as the new root of the tasks
+                Intent.FLAG_ACTIVITY_NEW_TASK |
+                //clears the previous stack so users cant go back
+                Intent.FLAG_ACTIVITY_CLEAR_TASK
+        );
+
+        //this is the intent for moving onto the login Activity
+        Intent caregiverHomePage = new Intent(
+                MainActivity.this,
+                HomeCaregiver.class
+        );
+
+        //We need to set up flags which tells android to clear the activity stack before this so users cant go backwards
+        caregiverHomePage.setFlags(
+                //sets this the HomePatient as the new root of the tasks
+                Intent.FLAG_ACTIVITY_NEW_TASK |
+                        //clears the previous stack so users cant go back
+                        Intent.FLAG_ACTIVITY_CLEAR_TASK
+        );
+
+    //Decide where client should go
+        //moves to patient homepage
+        if (type.equals("patient")){
+            startActivity(patientHomePage);
+        };
+        //moves to caregier homepage
+        if (type.equals("caregiver")){
+            startActivity(caregiverHomePage);
+        };
     }
 
 }

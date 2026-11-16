@@ -36,7 +36,7 @@ public class HomePatient extends AppCompatActivity {
                     @Override
                     public void onSuccess(JSONObject response) {
                         //feed in the response from the server to the moveActivities method
-                        System.out.println("SUCCESS RESPONSE: " + response);
+                        System.out.println("GET REQUEST SUCCESS RESPONSE: " + response);
                     }
                     @Override
                     public void onError(int errorCode, String error) {
