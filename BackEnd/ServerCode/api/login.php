@@ -10,6 +10,9 @@ require_once "/var/www/private/connection.php";
 //Grab the raw data from the request body
 $rawInput = file_get_contents('php://input');
 
+//initiate the session from php side
+session_start();
+
 //if not POST
 if($_SERVER["REQUEST_METHOD"] !== "POST") {
     //405 says you made the connectiopn but you are using the wrong HTTP method
@@ -80,6 +83,10 @@ elseif($_SERVER["REQUEST_METHOD"] === "POST") {
         if ($cleanJSON){
                 //feed the clean array into the PDOmethod
                 $successDB = attemptLogIn($pdo, $cleanJSON);
+
+                //set up the session variables that we will be using 
+                $_SESSION["logged_in"] = true;
+                $_SESSION["firstname"] = $successDB["firstname"];
         } else {
                 $successDB = false;
         }
@@ -182,7 +189,7 @@ function serverReturn($dbresponse){
                 $goodResponse = [
                         "token" => $sessionToken,
                         "userID" => $dbresponse["id"],
-                        "name" => $dbresponse["firstname"],
+                        "name" => $_SESSION["firstname"],
                         "type" => $dbresponse["type"]
                 ];
 

@@ -8,6 +8,8 @@ require_once "/var/www/private/connection.php";
 
 //Grab the raw data from the request body
 $rawInput = file_get_contents('php://input');
+//initiate the session from php side
+session_start();
 
 //if not POST
 if($_SERVER["REQUEST_METHOD"] !== "POST") {
@@ -75,10 +77,13 @@ elseif($_SERVER["REQUEST_METHOD"] === "POST") {
 
         //check if theres a response 
         if ($dbresponse){
+                //initialize the session variables
+                $_SESSION["logged_in"] = true;
+                $_SESSION["firstname"] = $dbresponse["firstname"];
                 serverReturn($dbresponse);
         }
         else{
-             //create an error response for the front end to catch
+        //create an error response for the front end to catch
                 http_response_code(412);
 
                 //build out template for bad response
@@ -97,104 +102,104 @@ elseif($_SERVER["REQUEST_METHOD"] === "POST") {
 
 //PDO to register the USER
 function attemptRegister($pdo, $cleanJSON){
-            //Set up PDO request 
-            $sql = "INSERT INTO users (firstname, lastname, email, password, type)
-                    VALUES (:firstname, :lastname, :email, :password, :type)";
+        //Set up PDO request 
+        $sql = "INSERT INTO users (firstname, lastname, email, password, type)
+                VALUES (:firstname, :lastname, :email, :password, :type)";
 
-            //Use a try catch to look for any errors
-            try {
+        //Use a try catch to look for any errors
+        try {
                 $stmt = $pdo->prepare($sql);
                 
                 //will hold true or false if the SQL worked 
                 $result = $stmt->execute([
-                    ":firstname" => $cleanJSON["firstname"],
-                    ":lastname"  => $cleanJSON["lastname"],
-                    ":email"     => $cleanJSON["email"],
-                    //using password_hash to hash the password before inserting into the DB
-                    ":password"  => password_hash($cleanJSON["password"], PASSWORD_DEFAULT),
-                    ":type"      => $cleanJSON["type"]
+                ":firstname" => $cleanJSON["firstname"],
+                ":lastname"  => $cleanJSON["lastname"],
+                ":email"     => $cleanJSON["email"],
+                //using password_hash to hash the password before inserting into the DB
+                ":password"  => password_hash($cleanJSON["password"], PASSWORD_DEFAULT),
+                ":type"      => $cleanJSON["type"]
                 ]);
 
                 //check if the SQL succeded return true or false
                 if ($result) {
-                    //this is MySQL code to get the last inputed index and use that to grab the user data from table
-                    $newUserId = $pdo->lastInsertId();
+                //this is MySQL code to get the last inputed index and use that to grab the user data from table
+                $newUserId = $pdo->lastInsertId();
 
-                    //prepre the sql to get everything where id = the id we got above
-                    $userStmt = $pdo->prepare("SELECT * FROM users WHERE id = :id");
-                    $userStmt->execute([':id' => $newUserId]);
-                    
-                    //return the proper JSON
-                    return $userStmt->fetch(PDO::FETCH_ASSOC);
+                //prepre the sql to get everything where id = the id we got above
+                $userStmt = $pdo->prepare("SELECT * FROM users WHERE id = :id");
+                $userStmt->execute([':id' => $newUserId]);
+                
+                //return the proper JSON
+                return $userStmt->fetch(PDO::FETCH_ASSOC);
 
                 } else {
-                    return false;
+                return false;
                 }
-            } catch (PDOException $e) {
+        } catch (PDOException $e) {
                 //Log the error message for debugging
                 error_log("Registration SQL error: " . $e->getMessage());
                 return false;
-            }       
+        }       
 }
 
 //function for checking data validity will EXIT if not valid
 function validateData($validUserJSON){
-    //Define the regular expressions
-    $emailRegex = '/^[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.(com|edu|org)$/';
-    $passwordRegex = '/^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[@$!%*?&#_+-])[A-Za-z\d@$!%*?&#_+-]{8,}$/';
-    $nameRegex = "/^[A-Za-z]+$/";
+//Define the regular expressions
+$emailRegex = '/^[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.(com|edu|org)$/';
+$passwordRegex = '/^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[@$!%*?&#_+-])[A-Za-z\d@$!%*?&#_+-]{8,}$/';
+$nameRegex = "/^[A-Za-z]+$/";
 
-    //check the first name
-    if (preg_match($nameRegex, $validUserJSON["firstname"]) === 0) {
+//check the first name
+if (preg_match($nameRegex, $validUserJSON["firstname"]) === 0) {
         //will send back code 406 for invalid data
-            http_response_code(406);
-            echo json_encode([
-                    'success' => false,
-                    'message' => "Invalid First Name"
-            ]);
-            exit;
-    }
-    //check the last name
-    if (preg_match($nameRegex, $validUserJSON["lastname"]) === 0) {
-            http_response_code(406);
-            echo json_encode([
-                    'success' => false,
-                    'message' => "Invalid Last Name"
-            ]);
-            exit;
-    }
+        http_response_code(406);
+        echo json_encode([
+                'success' => false,
+                'message' => "Invalid First Name"
+        ]);
+        exit;
+}
+//check the last name
+if (preg_match($nameRegex, $validUserJSON["lastname"]) === 0) {
+        http_response_code(406);
+        echo json_encode([
+                'success' => false,
+                'message' => "Invalid Last Name"
+        ]);
+        exit;
+}
 
-    //check the email
-    if (preg_match($emailRegex, $validUserJSON["email"]) === 0) {
-            //will send back code 406 for invalid data
-            http_response_code(406);
-            echo json_encode([
-                    'success' => false,
-                    'message' => "Invalid Email Input\nPlease enter a valid email ending in .com, .edu, or .org"
-            ]);
-            exit;
-    }
+//check the email
+if (preg_match($emailRegex, $validUserJSON["email"]) === 0) {
+        //will send back code 406 for invalid data
+        http_response_code(406);
+        echo json_encode([
+                'success' => false,
+                'message' => "Invalid Email Input\nPlease enter a valid email ending in .com, .edu, or .org"
+        ]);
+        exit;
+}
 
-    //check the password
-    if (preg_match($passwordRegex, $validUserJSON["password"]) === 0) {
-            //will send back code 406 for invalid data
-            http_response_code(406);
-            echo json_encode([
-                    'success' => false,
-                    'message' => "InvalidPassword"
-            ]);
-            exit;
-    }
+//check the password
+if (preg_match($passwordRegex, $validUserJSON["password"]) === 0) {
+        //will send back code 406 for invalid data
+        http_response_code(406);
+        echo json_encode([
+                'success' => false,
+                'message' => "InvalidPassword"
+        ]);
+        exit;
+}
 
-    //prepare clean JSON and send back
-    $cleanUserJSON = [
-                    "firstname" => $validUserJSON["firstname"],
-                    "lastname" => $validUserJSON["lastname"],
-                    "email" => $validUserJSON["email"],
-                    "password" => $validUserJSON["password"],
-                    "type" => $validUserJSON["type"]
+//prepare clean JSON and send back
+        $cleanUserJSON = [
+                        "firstname" => $validUserJSON["firstname"],
+                        "lastname" => $validUserJSON["lastname"],
+                        "email" => $validUserJSON["email"],
+                        "password" => $validUserJSON["password"],
+                        "type" => $validUserJSON["type"]
                 ];
-    return $cleanUserJSON;
+        return $cleanUserJSON;
 }
 
 //function to grab user data to prepare to send it back to client
