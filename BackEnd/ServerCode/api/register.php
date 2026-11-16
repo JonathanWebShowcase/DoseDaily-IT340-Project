@@ -80,6 +80,8 @@ elseif($_SERVER["REQUEST_METHOD"] === "POST") {
                 //initialize the session variables
                 $_SESSION["logged_in"] = true;
                 $_SESSION["firstname"] = $dbresponse["firstname"];
+                $_SESSION["type"] = $dbresponse["type"];
+                $_SESSION["userID"] = $dbresponse["id"];
                 serverReturn($dbresponse);
         }
         else{
@@ -217,10 +219,9 @@ function serverReturn($dbresponse){
 
                 //build out template for proper response
                 $goodResponse = [
-                        "token" => $sessionToken,
-                        "userID" => $dbresponse["id"],
-                        "name" => $dbresponse["firstname"],
-                        "type" => $dbresponse["type"]
+                        "userID" => $_SESSION["userID"],
+                        "firstname" => $_SESSION["firstname"],
+                        "type" => $_SESSION["type"]
                 ];
 
                 //send out data and exit
