@@ -29,7 +29,6 @@ elseif($_SERVER["REQUEST_METHOD"] === "POST") {
 
         EXPECTED OUTPUT
         {
-        "token" => a,
         "firstname" => b,
         "userID" => c,
         "type" => d
@@ -87,6 +86,8 @@ elseif($_SERVER["REQUEST_METHOD"] === "POST") {
                 //set up the session variables that we will be using 
                 $_SESSION["logged_in"] = true;
                 $_SESSION["firstname"] = $successDB["firstname"];
+                $_SESSION["type"] = $successDB["type"];
+                $_SESSION["userID"] = $successDB["id"];
         } else {
                 $successDB = false;
         }
@@ -180,17 +181,13 @@ function serverReturn($dbresponse){
                 //establish proper http code
                 http_response_code(200);
 
-                //get Session Token
-                $sessionToken = 123;
-
                 //$sessionToken = require createToken.php
 
                 //build out template for proper response
                 $goodResponse = [
-                        "token" => $sessionToken,
-                        "userID" => $dbresponse["id"],
-                        "name" => $_SESSION["firstname"],
-                        "type" => $dbresponse["type"]
+                        "userID" => $_SESSION["userID"],
+                        "firstname" => $_SESSION["firstname"],
+                        "type" => $_SESSION["type"]
                 ];
 
                 //send out data and exit

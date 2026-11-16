@@ -1,22 +1,29 @@
 <?php
 
-session_start();
+    //tellPHP to start using sessions stored
+    session_start();
 
-if($_SERVER["REQUEST_METHOD"] === "GET") {
-    if(isset($_SESSION["logged_in"])){
+    //check if GET is used at the HTTP request method
+    if($_SERVER["REQUEST_METHOD"] === "GET") {
 
-        $returnJSON = [
-            "sessionStat" => "working",
-            "firstname" => $_SESSION["firstname"]
-        ];
+//1) Check if the user has a valid session on server
+        if(isset($_SESSION["logged_in"])){
 
-        //send data back and exit
-        echo json_encode($returnJSON);
-        exit;   
-    }else{
-        http_response_code(401);
+            $returnJSON = [
+                "firstname" => $_SESSION["firstname"],
+                "type" => $_SESSION["type"],
+                "userID"  => $_SESSION["id"]
+            ];
+//2) If there is a session return the proper JSON of user data
+            //send data back and exit
+            echo json_encode($returnJSON);
+            exit;   
+        }
+//3) If there is no session return a error code
+        else{
+            http_response_code(401);
+        }
+
     }
-
-}
 
 ?>
