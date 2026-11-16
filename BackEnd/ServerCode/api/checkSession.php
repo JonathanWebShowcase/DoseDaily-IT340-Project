@@ -21,7 +21,17 @@
         }
 //3) If there is no session return a error code
         else{
+            //set proper response code for unauthorized user
             http_response_code(401);
+            //set up return json
+            $return = [
+                "status" => "no session found",
+                "message" => "required messege"
+            ];
+            //send it back and exit
+            echo json_encode($return);
+            exit;  
+
         }
 
     }
