@@ -48,7 +48,7 @@ public class apiHandler {
     //Variables for the thing
 
     //Base URL that points to the server, this will get changed alot depending on which network im using to test the server
-    String BASE_URL = "http:/192.168.80.20:8080/";
+    String BASE_URL = "http:/192.168.62.10/";
 
     //This is the string that will be used to hold the request type as a string POST GET PUT DELETE
     String requestType;

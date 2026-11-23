@@ -248,10 +248,14 @@ String typeInput;
                         }
                         @Override
                         public void onError(int errorCode, String error) {
+                            //clear out errors initially
+                            emailMessBox.setText("");
+                            finalMessageBox.setText("");
+
                             //if the error is 409 meaning the email already exists give a proper response ot the user
                             if (errorCode == 409){
                                 emailMessBox.setText("Email Already In Use");
-                            }else{
+                            } else{
                                 //on all other errors print to the system
                                 finalMessageBox.setText("Error Creating Account");
                                 System.out.println("=============ERROR - RegisterActivity =================");
@@ -321,6 +325,13 @@ String typeInput;
                         RegisterActivity.this,
                         HomePatient.class
                 );
+                //We need to set up flags which tells android to clear the activity stack before this so users cant go backwards
+                patientLogin.setFlags(
+                        //sets this the HomePatient as the new root of the tasks
+                        Intent.FLAG_ACTIVITY_NEW_TASK |
+                        //clears the previous stack so users cant go back
+                        Intent.FLAG_ACTIVITY_CLEAR_TASK
+                );
                 //actually calls the thing
                 startActivity(patientLogin);
             }
@@ -329,6 +340,13 @@ String typeInput;
                 Intent caregiverLogin = new Intent(
                         RegisterActivity.this,
                         HomeCaregiver.class
+                );
+                //We need to set up flags which tells android to clear the activity stack before this so users cant go backwards
+                caregiverLogin.setFlags(
+                        //sets this the caregiver Page as the new root of the tasks
+                        Intent.FLAG_ACTIVITY_NEW_TASK |
+                        //clears the previous stack so users cant go back
+                        Intent.FLAG_ACTIVITY_CLEAR_TASK
                 );
 
                 startActivity(caregiverLogin);
