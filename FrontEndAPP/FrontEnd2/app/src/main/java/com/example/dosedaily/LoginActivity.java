@@ -20,8 +20,14 @@ import java.util.regex.Pattern;
 import customJava.apiHandler;
 
 public class LoginActivity extends AppCompatActivity {
+/*
+==============================================================================================
+                            HEADER AREA
+                    - Establish All necessary pieces of the program before process
+==============================================================================================
+ */
 
-
+    //Build in Android LifeCycle method thats called when app is first accessed by the client
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
@@ -38,100 +44,72 @@ public class LoginActivity extends AppCompatActivity {
         errorMessage = findViewById(R.id.errorTextView);
     }
 
-//Grab references to the Edit Text widgets of the login page
-    EditText et1;
-    EditText et2;
-    TextView errorMessage;
-    String errorText;
-
-// 1) Login Button will grab the input and check for validity
-    public void loginAttemptPage(View view){
-
-        //grab the actual string values from the widgets that client inputed
-        String emailInput = et1.getText().toString().trim();
-        String passwordInput = et2.getText().toString().trim();
-
-        //Email Regular Expression (an @ symbol and must have .com|.edu|.org)
-        String emailRegex = "^[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\\.(com|edu|org)$";
-        //Password Regular Expression (minimum of 1 Upper, 1 Lower, 1 Symbol, 1 Number)
-        String passwordRegex = "^(?=.*[a-z])(?=.*[A-Z])(?=.*\\d)(?=.*[@$!%*?&])[A-Za-z\\d@$!%*?&]{8,}$";
-
-        //check if email matches
-        if (Pattern.matches(emailRegex, emailInput) == false){
-            //Prepare error
-            errorText = "Invalid Email Input\nPlease enter a valid email ending in .com, .edu, or .org";
-            //set the text view to the error
-            errorMessage.setText(errorText);
-            //exit the code
-            return;
-        }
-
-        //check if password matches
-        if (Pattern.matches(passwordRegex, passwordInput) == false){
-            //Prepare error
-            errorText = "Password Input Must Have\n-------------------\n \n1 Symbol \n1 Uppercase \n1 Lowercase \n1 Number \n8 Characters Long";
-            //set the text view to the error
-            errorMessage.setText(errorText);
-            //exit the code
-            return;
-        }
-// 2) Call the API caller with valid data to send to the server
-        loginAPIcaller(emailInput, passwordInput);
-    }
+    //Grab references to the Edit Text widgets of the login page
+        EditText et1;
+        EditText et2;
+        TextView errorMessage;
+        String errorText;
 
 
-// 3) Handle the API call to the server
-    public void loginAPIcaller(String emailInput, String passwordInput){
-        //make new variable for API class I made
-        apiHandler apiCall = new apiHandler();
 
-        //build out JSON with the request
-        JSONObject userInfo = new JSONObject();
-        /*
-            EXPECTED OUTPUT
-            {
-                "email" => x,
-                "password" => y
+/*
+==============================================================================================
+                            PROCESSING AREA
+                    - Handles Major Processes of the script using helper functions below
+==============================================================================================
+ */
+
+
+
+
+//1) Login Button will grab the input and check for validity
+        public void loginAttemptPage(View view){
+
+            //grab the actual string values from the widgets that client inputed
+            String emailInput = et1.getText().toString().trim();
+            String passwordInput = et2.getText().toString().trim();
+
+            //Email Regular Expression (an @ symbol and must have .com|.edu|.org)
+            String emailRegex = "^[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\\.(com|edu|org)$";
+            //Password Regular Expression (minimum of 1 Upper, 1 Lower, 1 Symbol, 1 Number)
+            String passwordRegex = "^(?=.*[a-z])(?=.*[A-Z])(?=.*\\d)(?=.*[@$!%*?&])[A-Za-z\\d@$!%*?&]{8,}$";
+
+            //check if email matches
+            if (Pattern.matches(emailRegex, emailInput) == false){
+                //Prepare error
+                errorText = "Invalid Email Input\nPlease enter a valid email ending in .com, .edu, or .org";
+                //set the text view to the error
+                errorMessage.setText(errorText);
+                //exit the code
+                return;
             }
 
-            EXPECTED INPUT
-            {
-                "token" => a,
-                "firstname" => b,
-                "userID" => c,
-                "type" => d
+            //check if password matches
+            if (Pattern.matches(passwordRegex, passwordInput) == false){
+                //Prepare error
+                errorText = "Password Input Must Have\n-------------------\n \n1 Symbol \n1 Uppercase \n1 Lowercase \n1 Number \n8 Characters Long";
+                //set the text view to the error
+                errorMessage.setText(errorText);
+                //exit the code
+                return;
             }
-         */
-        //populate JSON (JAVA demands try catch for everything because compiled)
-        try {
-            userInfo.put("email", emailInput);
-            userInfo.put("password", passwordInput);
-        } catch (JSONException error){
-            error.printStackTrace();
+//2) Call the API caller with valid data to send to the server
+            loginAPIcaller(emailInput, passwordInput);
+//3 Within the loginAPICaller there will be moveActivities which is the helper method that handles the moving of the user
         }
 
 
-        //make the call
-        apiCall.makeServerCall("login.php", "POST", userInfo, new apiHandler.ApiResponseHandler() {
-// 4) Call the method that moves users based on what kind of account
-                    @Override
-                    public void onSuccess(JSONObject response) {
-                        //feed in the response from the server to the moveActivities method
-                        System.out.println("SUCCESS RESPONSE: " + response);
-                        moveActivities(response);
-                    }
-                    @Override
-                    public void onError(int errorCode, String error) {
-                        errorMessage.setText("Invalid User");
-                        System.out.println("API ERROR: " + error);
 
-                    }
+    /*
+==============================================================================================
+                            METHODS USED
+                    - All Core functions go that aid the processes above
+==============================================================================================
+ */
 
-                }
-        );
-    }
 
-// 5) activity to move user to the right activity
+
+//Method to move user to the right activity
     public void moveActivities(JSONObject response){
 
         /*
@@ -180,5 +158,60 @@ public class LoginActivity extends AppCompatActivity {
 
             startActivity(caregiverLogin);
         }
+    }
+
+//Method To Log The User In And call the MoveActivities Method
+    public void loginAPIcaller(String emailInput, String passwordInput){
+        //make new variable for API class I made
+        apiHandler apiCall = new apiHandler();
+
+        //build out JSON with the request
+        JSONObject userInfo = new JSONObject();
+            /*
+                EXPECTED OUTPUT
+                {
+                    "email" => x,
+                    "password" => y
+                }
+
+                EXPECTED INPUT
+                {
+                    "token" => a,
+                    "firstname" => b,
+                    "userID" => c,
+                    "type" => d
+                }
+             */
+
+        //populate JSON (JAVA demands try catch for everything because compiled)
+        try {
+            userInfo.put("email", emailInput);
+            userInfo.put("password", passwordInput);
+        } catch (JSONException error){
+            error.printStackTrace();
+        }
+
+
+        //make the call
+        apiCall.makeServerCall("login.php", "POST", userInfo, new apiHandler.ApiResponseHandler() {
+                    //4) Call the method that moves users based on what kind of account
+                    @Override
+                    public void onSuccess(JSONObject response) {
+                        //feed in the response from the server to the moveActivities method
+                        System.out.println("=============SUCCESS - LoginActivity =================");
+                        System.out.println("SUCCESS RESPONSE: " + response);
+                        //Move the user to the proper activity
+                        moveActivities(response);
+                    }
+                    @Override
+                    public void onError(int errorCode, String error) {
+                        errorMessage.setText("Invalid User");
+                        System.out.println("=============ERROR - LoginActivity =================");
+                        System.out.println("API ERROR: " + error);
+
+                    }
+
+                }
+        );
     }
 }

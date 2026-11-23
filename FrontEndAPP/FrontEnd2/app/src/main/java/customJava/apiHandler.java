@@ -78,7 +78,7 @@ public class apiHandler {
 
         Remember cookies are part of the whole HTTP communication process
         user sends something to server
-        server creates session and stores the cookie
+        server creates session and sends back the cookie
         user stores the cookie and sends it back with subsequent responses
 
         COOKIES ARE SEND AUTOMATICALLY WITH EVERY SUBSEQUENT REQUEST TO THE SERVER ONCE CAUGHT

@@ -110,7 +110,7 @@ String typeInput;
 /*
 ==============================================================================================
                             PROCESSING AREA
-                    - Establish All necessary pieces of the program before process
+                    - Handles Major Processes of the script using helper functions below
 ==============================================================================================
  */
 
@@ -269,7 +269,7 @@ String typeInput;
 /*
 ==============================================================================================
                             METHODS USED
-                    - All Core functions go that aid the functions above
+                    - All Core functions go that aid the processes above
 ==============================================================================================
  */
 
