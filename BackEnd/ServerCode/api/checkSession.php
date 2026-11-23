@@ -12,7 +12,7 @@
             $returnJSON = [
                 "firstname" => $_SESSION["firstname"],
                 "type" => $_SESSION["type"],
-                "userID"  => $_SESSION["id"]
+                "userID"  => $_SESSION["userID"]
             ];
 //2) If there is a session return the proper JSON of user data
             //send data back and exit
