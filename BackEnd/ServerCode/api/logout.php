@@ -11,8 +11,8 @@ session_destroy();
 
 //we need to have a return because if not the apiHandler will throw an issue
 $return = [
-    "status" => "success",
-    "message" => "required messege"
+    "status" => true,
+    "message" => "User Was Logged Out"
 ];
 
 echo json_encode($return);

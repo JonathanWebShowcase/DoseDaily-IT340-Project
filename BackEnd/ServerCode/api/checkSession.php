@@ -25,8 +25,8 @@
             http_response_code(401);
             //set up return json
             $return = [
-                "status" => "no session found",
-                "message" => "required messege"
+                "status" => false,
+                "message" => "No User Found With This Session"
             ];
             //send it back and exit
             echo json_encode($return);
