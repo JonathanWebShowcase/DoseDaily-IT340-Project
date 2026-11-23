@@ -3,6 +3,8 @@ package com.example.dosedaily;
 import android.content.Intent;
 import android.os.Bundle;
 import android.view.View;
+import android.widget.EditText;
+import android.widget.TextView;
 
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.core.graphics.Insets;
@@ -10,6 +12,7 @@ import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowCompat;
 import androidx.core.view.WindowInsetsCompat;
 
+import org.json.JSONException;
 import org.json.JSONObject;
 
 import customJava.apiHandler;
@@ -30,18 +33,38 @@ public class HomePatient extends AppCompatActivity {
 // 1) Make a GET request to the server to get the data from the client
         apiHandler apiCall = new apiHandler();
 
+        //assign reference to the XML ID
+        et1 = findViewById(R.id.topBox);
+
         //make the call
         apiCall.makeServerCall("checkSession.php", "GET",null, new apiHandler.ApiResponseHandler() {
                     // 4) Call the method that moves users based on what kind of account
                     @Override
                     public void onSuccess(JSONObject response) {
-                        //feed in the response from the server to the moveActivities method
+                        System.out.println("=============SUCCESS - HomePatient OnCreate CheckSession=================");
                         System.out.println("GET REQUEST SUCCESS RESPONSE: " + response);
+
+                        //Change the front og the user by grabbing JSON response
+                        //JAVA requres some kind of try catch for handling a bas JSON response
+                        try {
+                            // Grab the firstname from the JSON
+                            String firstname = response.getString("firstname");
+
+                            // Update the TextView
+                            et1.setText(firstname);
+
+                        } catch (JSONException error) {
+                            error.printStackTrace();
+                        }
                     }
                     @Override
                     public void onError(int errorCode, String error) {
+                        System.out.println("=============ERROR - HomePatient OnCreate CheckSession=================");
                         System.out.println("API ERROR CODE: " + errorCode);
                         System.out.println("API ERROR: " + error);
+
+                        //Move back to the front page
+                        moveToHome();
                     }
 
                 }
@@ -49,6 +72,9 @@ public class HomePatient extends AppCompatActivity {
 
 
     }
+
+    //Create variable that will hold the reference to the top box in home page
+    TextView et1;
 
 
 
@@ -63,6 +89,7 @@ public class HomePatient extends AppCompatActivity {
         startActivity(addMedIntent);
     }
 
+    //Method for using user to the user details page
     public void moveToUser(View view){
         //make an intent to prepare the moving of activities
         Intent moveUserIntent = new Intent(
@@ -72,4 +99,23 @@ public class HomePatient extends AppCompatActivity {
         //actually move the thing
         startActivity(moveUserIntent);
     }
+
+    //Method for moving user back to the home page on server session error
+    public void moveToHome(){
+        //create intent for sending user back to the home page
+        Intent homePageIntent = new Intent(
+                HomePatient.this,
+                MainActivity.class );
+
+        //We need to set up flags which tells android to clear the activity stack before this so users cant go backwards
+        homePageIntent.setFlags(
+                //sets this the HomePatient as the new root of the tasks
+                Intent.FLAG_ACTIVITY_NEW_TASK |
+                //clears the previous stack so users cant go back
+                Intent.FLAG_ACTIVITY_CLEAR_TASK
+        );
+
+        startActivity(homePageIntent);
+    }
+
 }

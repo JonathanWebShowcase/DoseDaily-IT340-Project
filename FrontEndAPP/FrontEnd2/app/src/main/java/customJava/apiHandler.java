@@ -179,7 +179,6 @@ public class apiHandler {
         //3 NOW WE RECIEVE THE RESPONSE
             //get the code to check the connection
             int responseCode = connection.getResponseCode();
-            System.out.println("from APIHANDLER HTTP STATUS: " + responseCode);
             //initialize the variable for the response
             InputStream serverResponse;
             //check response code

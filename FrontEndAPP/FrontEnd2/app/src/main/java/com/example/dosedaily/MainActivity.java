@@ -34,14 +34,14 @@ public class MainActivity extends AppCompatActivity {
         apiCall.makeServerCall("checkSession.php", "GET",null, new apiHandler.ApiResponseHandler() {
                     @Override
                     public void onSuccess(JSONObject response) {
-                        //feed in the response from the server to the moveActivities method
-                        System.out.println("MAIN ACTIVITY SUCCESS RESPONSE: " + response);
-
-                        //move user to their corresponding stuff
+                        System.out.println("=============SUCCESS - MainActivity OnCreate CheckSession=================");
+                        System.out.println("SUCCESS RESPONSE: " + response);
+                        //move user to their corresponding stuff by feeding in the proper server response
                         loggedUserMove(response);
                     }
                     @Override
                     public void onError(int errorCode, String error) {
+                        System.out.println("=============ERROR - MainActivity OnCreate CheckSession=================");
                         System.out.println("API ERROR CODE: " + errorCode);
                         System.out.println("API ERROR: " + error);
 
