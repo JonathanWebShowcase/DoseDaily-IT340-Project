@@ -173,7 +173,7 @@ String typeInput;
             //check if password is valid
             if (Pattern.matches(passwordRegex, passInput) == false) {
                 //Prepare error
-                errorMessage = "Password Input Must Have\n-------------------\n \n1 Symbol \n1 Uppercase \n1 Lowercase \n1 Number \n8 Characters Long";
+                errorMessage = "Password Input Must Have\n-------------------\n \n1 Symbol \n From - @$!%*?& \n1 Uppercase \n1 Lowercase \n1 Number \n8 Characters Long";
                 //set the text view to the error
                 passMessBox.setText(errorMessage);
                 //exit the code
