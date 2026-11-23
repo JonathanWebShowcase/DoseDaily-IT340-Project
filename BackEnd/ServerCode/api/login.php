@@ -1,4 +1,14 @@
 <?php
+/*
+============================================================================================================
+        HEADER SECTION
+
+- Set up settings important for the php to read and process the request
+- Author: Jonathan Rodriguez
+============================================================================================================
+*/
+
+//PRCE is the engine used for the preg_match, this turns OFF J.I.T that causes memory issues
 ini_set('pcre.jit', '0');
 
 //Tells PHP this will be a script expecting JSON instead of the default HTML
@@ -13,27 +23,36 @@ $rawInput = file_get_contents('php://input');
 //initiate the session from php side
 session_start();
 
-//if not POST
+//if not POST send back error
 if($_SERVER["REQUEST_METHOD"] !== "POST") {
-    //405 says you made the connectiopn but you are using the wrong HTTP method
-        http_response_code(405);
+        //405 says you made the connectiopn but you are using the wrong HTTP method
+        sendErrorResponse(405, false, "incorrect Request Type");
 }
-elseif($_SERVER["REQUEST_METHOD"] === "POST") {
 
 /*
-        EXPECTED INPUT 
+============================================================================================================
+        
+        PROCCESSING SECTION
+
+- "mainframe" handles the core logic of the script
+- will call all the designated functions at the bottom to support the core logic
+
+
+EXPECTED INPUT 
         {
         "email" => x,
         "password" => y
         }
 
-        EXPECTED OUTPUT
+EXPECTED OUTPUT
         {
         "firstname" => b,
         "userID" => c,
         "type" => d
         }
 
+
+============================================================================================================
 */
 
 // 1) Check if the raw data is acceptable JSON 
@@ -54,26 +73,20 @@ elseif($_SERVER["REQUEST_METHOD"] === "POST") {
                 ];
 
         } catch (JsonException $error){
-                //on an error give bad request code
-                http_response_code(452);
-
-                //build out the bad response json
-                $badRequest = [
-                        "message" => $error
-                ];
-
-                //send back error JSON
-                echo json_encode($badRequest);
-                exit;
+                //on an error send back response to client with error
+                sendErrorResponse(415, false, $error);
         }
 
-}
 // 2) Check if the data is valid to be used 
 
-        //check if the $properUserJSOn variable has data in it 
+        //check if the $validUserJSON variable has data in it 
         if ($validUserJSON){
                 //feed them into the validate data function
                 $cleanJSON = validateData($validUserJSON);
+        }
+        //if the array is empty send back an error to catch on front 
+        else{
+                sendErrorResponse(422, false, "Empty JSON array");
         }
         
 // 3) Attempt to make DB request using PDO 
@@ -82,39 +95,35 @@ elseif($_SERVER["REQUEST_METHOD"] === "POST") {
         if ($cleanJSON){
                 //feed the clean array into the PDOmethod
                 $successDB = attemptLogIn($pdo, $cleanJSON);
-
-                //set up the session variables that we will be using 
-                $_SESSION["logged_in"] = true;
-                $_SESSION["firstname"] = $successDB["firstname"];
-                $_SESSION["type"] = $successDB["type"];
-                $_SESSION["userID"] = $successDB["id"];
         } else {
-                $successDB = false;
+        //if function found RegEx errors Send back error 
+                sendErrorResponse(422, false, "Invalid Data Sent");
         }
 
 // 4) Prepare server response + get session token 
 
         //if the DB function returned the values
         if ($successDB){
-                serverReturn($successDB);
+                 //set up the session variables that we will be using 
+                $_SESSION["logged_in"] = true;
+                $_SESSION["firstname"] = $successDB["firstname"];
+                $_SESSION["type"] = $successDB["type"];
+                $_SESSION["userID"] = $successDB["id"];
+
+                serverReturn();
         }
+        //send back error response for the front end to catch
         else{
-             //create an error response for the front end to catch
-                http_response_code(412);
-
-                //build out template for bad response
-                $badRequest = [
-                        "message" => "nothing from DB"
-                ];
-
-                //send data back and exit
-                echo json_encode($badRequest);
-                exit;   
+                sendErrorResponse(412, false, "Empty DataBase");
         }
 
 
 /*
---------------------------FUNCTIONS FOR THIS SCRIPT ----------------------------------------------------------------------------
+============================================================================================================
+        FUNCTIONS FOR SCRIPT
+
+- Set up helper functions to be reused within code for important tasks 
+============================================================================================================
 */
 
 //function for checking data validity 
@@ -126,24 +135,14 @@ function validateData($validUserJSON){
 
         //check the email
         if (preg_match($emailRegex, $validUserJSON["email"]) === 0) {
-                //will send back code 406 for invalid data
-                http_response_code(406);
-                echo json_encode([
-                        'success' => false,
-                        'message' => "Invalid Email Input\nPlease enter a valid email ending in .com, .edu, or .org"
-                ]);
-                exit;
+                //returns false to break out of function
+                return false;
         }
 
         //check the password
         if (preg_match($passwordRegex, $validUserJSON["password"]) === 0) {
-                //will send back code 406 for invalid data
-                http_response_code(406);
-                echo json_encode([
-                        'success' => false,
-                        'message' => "InvalidPassword"
-                ]);
-                exit;
+                //returns false to break out of function
+                return false;   
         }
 
         //set up return for clean values
@@ -165,47 +164,45 @@ function attemptLogIn($pdo, $cleanJSON){
         //Get the result as an associative array and store it in a variable
         $dbresponse = $stmt->fetch(PDO::FETCH_ASSOC);
 
-        //check if the database responded with something 
-        //ALSO check if password hash matches the hash on the database
+        //check if the database responded with something + check if password hash matches the hash on the database
         if ($dbresponse && password_verify($cleanJSON["password"], $dbresponse["password"])){
                 //the database responded and its valid return the data from DB
                 return $dbresponse;
         }
+        else{
+                return false;
+        }
 }
 
-//function to handle returning data to client + getting token
-function serverReturn($dbresponse){
-        //if the data exists
-        if($dbresponse){
+//function to handle successfull returning data to client
+function serverReturn(){
+        //establish proper http code
+        http_response_code(200);
 
-                //establish proper http code
-                http_response_code(200);
+        //build out template for proper response
+        $goodResponse = [
+                "userID" => $_SESSION["userID"],
+                "firstname" => $_SESSION["firstname"],
+                "type" => $_SESSION["type"]
+        ];
 
-                //$sessionToken = require createToken.php
+        //send out data and exit
+        echo json_encode($goodResponse);
+        exit;
+}
 
-                //build out template for proper response
-                $goodResponse = [
-                        "userID" => $_SESSION["userID"],
-                        "firstname" => $_SESSION["firstname"],
-                        "type" => $_SESSION["type"]
-                ];
-
-                //send out data and exit
-                echo json_encode($goodResponse);
-                exit;
-        }else {
-                //create an error response for the front end to catch
-                http_response_code(414);
-
-                //build out template for bad response
-                $badRequest = [
-                        "message" => "nothing from DB"
-                ];
-
-                //send data back and exit
-                echo json_encode($badRequest);
-                exit;
-        }
+//function for sending back error data based on response code 
+function sendErrorResponse($statusCode, $status ,$data) {
+        //set the HTTP code
+        http_response_code($statusCode);
+        //set the return message
+        $responseJSON = [
+                "status" => $status,
+                "message" => $data
+        ];
+        //send back the response and exit the server
+        echo json_encode($responseJSON);
+        exit;
 }
 
 ?>
