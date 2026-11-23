@@ -82,7 +82,7 @@ EXPECTED OUTPUT
 
         } catch (JsonException $error){
                 //on an error give bad request code
-                sendErrorResponse(415, false, "Incorrect Request Type");
+                sendErrorResponse(415, false, $error);
         }
 
 // 2) Validate the data server wise
