@@ -29,7 +29,13 @@ public class userPage extends AppCompatActivity {
             v.setPadding(systemBars.left, systemBars.top, systemBars.right, systemBars.bottom);
             return insets;
         });
+
+        //Assign refernce to the spinning wheel here
+        loadingSpinner = findViewById(R.id.loadingOverlay);
     }
+
+    //Initialize the loading Spinner variable
+    View loadingSpinner;
 
 //If user tries to link an account to theirs
     public void moveToLinkAccount(View view){
@@ -45,6 +51,9 @@ public class userPage extends AppCompatActivity {
 //IF user tries to log out call this method
     //method that will initiate the log out process
     public void logUserOut(View view){
+        //set the spinner to visible
+        loadingSpinner.setVisibility(View.VISIBLE);
+
         //create an object of the API handler class we made
         httpHandler apiCall = new httpHandler(this);
 
@@ -53,32 +62,20 @@ public class userPage extends AppCompatActivity {
                     // 4) Call the method that moves users based on what kind of account
                     @Override
                     public void onSuccess(JSONObject response) {
-//1 Call the method to clear out users
-                        /*
-                            THREATS MATTER IN ANDROID
-
-                            because of how we set up the apiHandler it is running on a background thread to not freeze the app
-                            so we need to explicitly tell it to run on the right thread using this
-
-                            We will learn more about this the deeper we go into app development
-                         */
-
-                        System.out.println("LOGOUT: SUCCESS CALLBACK REACHED");
+                        loadingSpinner.setVisibility(View.GONE);
+                        System.out.println("=============SUCCESS - userPage LogOUT=================");
                         System.out.println("LOGOUT RESPONSE: " + response);
-
-                        runOnUiThread(new Runnable() {
-                            @Override
-                            public void run() {
-                                cleanLogout();
-                            }
-                        });
+                        //clear the cookies from the CookieJar
+                        apiCall.clearCookies();
+                        //Call the method that moves user back to the Home page
+                        cleanLogout();
                     }
                     @Override
                     public void onError(int errorCode, String error) {
-
+                        loadingSpinner.setVisibility(View.GONE);
+                        System.out.println("=============ERROR - userPage LogOUT=================");
                         System.out.println("LOGOUT ERROR CODE: " + errorCode);
                         System.out.println("LOGOUT ERROR MESSAGE: " + error);
-
                     }
 
                 }
@@ -90,16 +87,6 @@ public class userPage extends AppCompatActivity {
     public void cleanLogout(){
     //clear the cookies on the front end
         System.out.println("CLEAN LOGOUT: METHOD STARTED");
-        //gets the default cookie manager that we set up in the API class we made
-        CookieManager cookieManager =
-                (CookieManager) CookieHandler.getDefault();
-
-        //make a condition to check the cookie manager isnt null (full of stuff to get rid of)
-        if (cookieManager != null){
-            //remove all the cookies stored in the default cookie object
-            cookieManager.getCookieStore().removeAll();
-        }
-
     //move user to the entry page
 
         //initialize the Intent

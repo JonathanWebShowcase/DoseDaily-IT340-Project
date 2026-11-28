@@ -85,7 +85,10 @@ public class httpHandler {
         // Handlers are the bridge between threads so we can send data between them
         private static final Handler mainHandler = new Handler(Looper.getMainLooper());
 
-//5) we need a chunk of code to ensure that we are only ever making ONE OkHttpClient, this will be done with a constructor
+//5) Define a reusable variable that we can use to clear the PersistentCookieJar when the user logs out
+        private static PersistentCookieJar cookieJar;
+
+//6) we need a chunk of code to ensure that we are only ever making ONE OkHttpClient, this will be done with a constructor
         public httpHandler(Context context){
             //checks if the OkHttpClient has already been created
             if (httpEngine == null){
@@ -95,23 +98,23 @@ public class httpHandler {
                     //this double check ensures saftey, once request A creates the instance request B will leave here
                     if(httpEngine == null){
                         //Creates the cookies storage object based on the library we imported from github
-                        PersistentCookieJar cookieJar = new PersistentCookieJar(
-                                //this handles the cookies in RAM while the app is running
-                                new SetCookieCache(),
-                                //this will store the cookies onto sharesPreferences which is similar to LocalStorage
-                                new SharedPrefsCookiePersistor(context.getApplicationContext())
+                        cookieJar = new PersistentCookieJar(
+                            //this handles the cookies in RAM while the app is running
+                            new SetCookieCache(),
+                            //this will store the cookies onto sharesPreferences which is similar to LocalStorage
+                            new SharedPrefsCookiePersistor(context.getApplicationContext())
                         );
 
                         //build out the OkHttp engine with the cookieJar we want to have persistant storage
                         httpEngine = new OkHttpClient.Builder()
-                                .cookieJar(cookieJar)
-                                .build();
+                            .cookieJar(cookieJar)
+                            .build();
                     }
                 }
             }
         }
 
-//6) Define the interface we will be using to handle success or error
+//7) Define the interface we will be using to handle success or error
          /*
             an interface in java defines a bundles of methods that makes a contract
             the contract is fulfilled when you run the method that needs it
@@ -125,6 +128,15 @@ public class httpHandler {
             //method that gives us a skeleton for what happens when theres a error
             void onError(int responseCode, String error);
 
+        }
+
+//8) create a method that will allow us to clear the PersistantCookieJar contents from within this class
+        public void clearCookies(){
+            //check if its not empty
+            if(cookieJar != null){
+                //built in method in the class
+                cookieJar.clear();
+            }
         }
 
 /*

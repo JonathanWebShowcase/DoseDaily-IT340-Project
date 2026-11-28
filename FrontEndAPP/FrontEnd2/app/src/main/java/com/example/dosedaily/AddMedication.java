@@ -1,12 +1,16 @@
 package com.example.dosedaily;
 
+import android.app.TimePickerDialog;
 import android.content.DialogInterface;
 import android.os.Bundle;
+import android.text.Editable;
 import android.view.View;
 import android.widget.AdapterView;
 import android.widget.Button;
+import android.widget.EditText;
 import android.widget.LinearLayout;
 import android.widget.Spinner;
+import android.widget.TimePicker;
 
 import androidx.appcompat.app.AlertDialog;
 import androidx.appcompat.app.AppCompatActivity;
@@ -15,110 +19,245 @@ import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowCompat;
 import androidx.core.view.WindowInsetsCompat;
 
+import org.json.JSONArray;
+import org.json.JSONObject;
+
 public class AddMedication extends AppCompatActivity {
+/*
+====================================================================================================
+                                    HEADER
+                        - Initialize the variables we need for this script
+====================================================================================================
+ */
 
-    @Override
-    protected void onCreate(Bundle savedInstanceState) {
-        super.onCreate(savedInstanceState);
-        WindowCompat.enableEdgeToEdge(getWindow());
-        setContentView(R.layout.activity_add_medication);
-        ViewCompat.setOnApplyWindowInsetsListener(findViewById(R.id.main), (v, insets) -> {
-            Insets systemBars = insets.getInsets(WindowInsetsCompat.Type.systemBars());
-            v.setPadding(systemBars.left, systemBars.top, systemBars.right, systemBars.bottom);
-            return insets;
-        });
+//1) Initialize variables for containers I need
+        Spinner frequencySpinnerWidget;
+        LinearLayout doseOneCont;
+        LinearLayout doseTwoCont;
+        LinearLayout doseThreeCont;
+        EditText medicationName ;
+        Button buttonONE;
+        Button buttonTWO;
+        Button buttonTHREE;
 
-        //Get reference to the spinner container
-        frequencySpinnerWidget = findViewById(R.id.frequencySpinner);
+//2) Initialize JSON object and variables to send to the backend
+        //big JSON eventually being sent
+        JSONObject medicationJSON = new JSONObject();
+        //Sub Array for each of the medication times
+        JSONArray scheduledTimes = new JSONArray();
+        //Temp array to store values based on which button is clicked
+        String[] selectedTimes = new String[3];
+        //Int that determines the frequency of the data
+        int medFrequency;
 
-        //Assign References to the LinearLayout containers for doses
-        doseOneCont = findViewById(R.id.dose1Container);
-        doseTwoCont = findViewById(R.id.dose2Container);
-        doseThreeCont = findViewById(R.id.dose3Container);
+//3) call the onCreate AndroidLifecycle method to initialize variables and call the spinner method
+        @Override
+        protected void onCreate(Bundle savedInstanceState) {
+            super.onCreate(savedInstanceState);
+            WindowCompat.enableEdgeToEdge(getWindow());
+            setContentView(R.layout.activity_add_medication);
+            ViewCompat.setOnApplyWindowInsetsListener(findViewById(R.id.main), (v, insets) -> {
+                Insets systemBars = insets.getInsets(WindowInsetsCompat.Type.systemBars());
+                v.setPadding(systemBars.left, systemBars.top, systemBars.right, systemBars.bottom);
+                return insets;
+            });
 
-        //We need to call this here so its ready. This method will initiate a listener on the spinner that handles calling the method when it changes
-        populateDoses();
+            //Get reference to the spinner container
+            frequencySpinnerWidget = findViewById(R.id.frequencySpinner);
 
-    }
-    //Initialize variables for containers I need
-    Spinner frequencySpinnerWidget;
-    LinearLayout doseOneCont;
-    LinearLayout doseTwoCont;
-    LinearLayout doseThreeCont;
+            //Assign References to the LinearLayout containers for doses
+            doseOneCont = findViewById(R.id.dose1Container);
+            doseTwoCont = findViewById(R.id.dose2Container);
+            doseThreeCont = findViewById(R.id.dose3Container);
 
-    //method for opening the alert box that prompts user for image or camera
-    public void imagePrompt(View view){
-        System.out.println("Called image Prompt FUnction");
+            //Assign reference to the EditText we need
+            medicationName = findViewById(R.id.medNameInput);
 
-        /*
-            TESTER CODE TO DELETE LATER
-         */
+            //Assign values for the buttons
+            buttonONE = findViewById(R.id.dose1Time);
+            buttonTWO = findViewById(R.id.dose2Time);
+            buttonTHREE = findViewById(R.id.dose3Time);
 
-        new AlertDialog.Builder(this)
-                .setTitle("Add Medication Photo")
-                .setItems(R.array.photo_options, new DialogInterface.OnClickListener() {
+            //We need to call this here so its ready. This method will initiate a listener on the spinner that handles calling the method when it changes
+            populateDoses();
+        }
+/*
+====================================================================================================
+                                    PROCESS EVENTS
+            - Using the data above call the methods corresponding to the events of the app
+====================================================================================================
+ */
 
-                    @Override
-                    public void onClick(DialogInterface dialog, int which) {
-
-                        if (which == 0) {
-                            System.out.println("Camera");
+//1) On Clicking the button Open up the Prompt asking users if they want to upload an image from gallery or take a new photo
+        public void imagePrompt(View view){
+            //This is the alert box that allows us to decide which option we are choosing
+            new AlertDialog.Builder(this)
+                    .setTitle("Add Medication Photo")
+                    //Assign the values of the alert box from a predefined array we built
+                    .setItems(R.array.photo_options, new DialogInterface.OnClickListener() {
+                        @Override
+                        public void onClick(DialogInterface dialog, int which) {
+                            //Decides which was seelcted
+                            if (which == 0) {
+                                System.out.println("Camera");
+                            }
+                            else if (which == 1) {
+                                System.out.println("Gallery");
+                            }
                         }
-                        else if (which == 1) {
-                            System.out.println("Gallery");
-                        }
+                    })
+                    .show();
+        }
 
-                    }
-                })
-                .show();
+//2) Method that determines how many of the dose buttons there are on the screen
+        public void populateDoses(){
+            //tell java to listen to the OnItemSelectedListener for the spinner which only runs when the item inside the spinner has been changed
+            //The AdapterView is a built in thing within java for android that gives us methods we need to make things happen. By using new we are creating an instance of this without needing a variable of it
+            frequencySpinnerWidget.setOnItemSelectedListener(new AdapterView.OnItemSelectedListener() {
+                @Override
+                public void onItemSelected(AdapterView<?> parent, View view, int position, long id) {
+                    //AdapterView<?> decides which of the items was selected
+                    //position will hold the array value of the item selected
 
-    }
+                    //assign the value of what the user selected here, +1 because arrays start at 0
+                    medFrequency = position +1;
 
-    //Method that determines how many of the dose buttons there are on the screen
-    public void populateDoses(){
-        //tell java to listen to the OnItemSelectedListener for the spinner which only runs when the item inside the spinner has been changed
-        //The AdapterView is a built in thing within java for android that gives us methods we need to make things happen. By using new we are creating an instance of this without needing a variable of it
-        frequencySpinnerWidget.setOnItemSelectedListener(new AdapterView.OnItemSelectedListener() {
-            @Override
-            public void onItemSelected(AdapterView<?> parent, View view, int position, long id) {
-                //AdapterView<?> decides which of the items was selected
-                //position will hold the array value of the item selected
+                    //Call method for updating visibility
+                    updateVisibility(medFrequency);
 
-                //assign the value of what the user selected here, +1 because arrays start at 0
-                int medFrequency;
-                medFrequency = position +1;
+                }
 
-                //Call method for updating visibility
-                updateVisibility(medFrequency);
+                @Override
+                public void onNothingSelected(AdapterView<?> parent) {
+                    //This is what is called when theres nothing changed in the spinner
+                }
+            });
+        }
 
+//3) Events for pushing each of the three max buttons to add the time for the medication
+        public void doseOneButton(View view){
+            //Variable for button
+            int button = 0;
+            //call method to
+            showTimePicker(button);
+        }
+        public void doseTwoButton(View view){
+            //Variable for button
+            int button = 1;
+            //call method to
+            showTimePicker(button);
+        }
+        public void doseThreeButton(View view){
+            //Variable for button
+            int button = 2;
+            //call method to
+            showTimePicker(button);
+        }
+
+//4) Event for pressing the send button
+        public void submitMedication(View view){
+            String medInput = medicationName.getText().toString().trim();
+
+            System.out.println("============= AddMedication submitMedication Pressed and called =================");
+            System.out.println("Medication Name " + medInput);
+            System.out.println("Frequency " + medFrequency);
+            System.out.println("Selected time [0]" + selectedTimes[0]);
+            System.out.println("Selected time [1]" + selectedTimes[1]);
+            System.out.println("Selected time [2]" + selectedTimes[2]);
+
+
+
+        }
+
+/*
+====================================================================================================
+                                    FUNCTIONS
+            - Functions used to help the events above
+====================================================================================================
+ */
+
+//1) Function for changing how many buttons you see on screen
+        public void updateVisibility(int amount){
+            //conditions deciding how many doses are selected
+            if(amount == 1){
+                //if only 1 needed hide the other two
+                doseTwoCont.setVisibility(View.GONE);
+                doseThreeCont.setVisibility(View.GONE);
+            }
+            else if (amount == 2){
+                //if only 2 selected make an extra one Visible and the other invisible
+                doseTwoCont.setVisibility(View.VISIBLE);
+                doseThreeCont.setVisibility(View.GONE);
+            }
+            else if(amount == 3){
+                //if 3 selected make all of them visible
+                doseTwoCont.setVisibility(View.VISIBLE);
+                doseThreeCont.setVisibility(View.VISIBLE);
+            }
+        }
+
+//2) Function for showing the Time picker box
+        public void showTimePicker(int button){
+            Button buttonUsed;
+            if(button == 0){
+                buttonUsed = buttonONE;
+            }
+            else if (button == 1) {
+                buttonUsed = buttonTWO;
+            }
+            else{
+                buttonUsed = buttonTHREE;
             }
 
-            @Override
-            public void onNothingSelected(AdapterView<?> parent) {
-                //This is what is called when theres nothing changed in the spinner
+
+            TimePickerDialog timePicker = new TimePickerDialog(
+                    this,
+                    new TimePickerDialog.OnTimeSetListener() {
+                        @Override
+                        public void onTimeSet(TimePicker view, int hourOfDay, int minute) {
+                            //set the string for the time selected when the user selects a time
+                            String selectedTime = String.format("%02d:%02d", hourOfDay, minute);
+                            //place value in corresponding array value
+                            selectedTimes[button] = selectedTime;
+
+                            //Call method that sets the time back to human readable time and change the button
+                            String displayTime = formatTime(hourOfDay, minute);
+                            buttonUsed.setText(displayTime);
+                        }
+                    },
+                    //Set up the display we have
+                    8, 0, false
+            );
+            timePicker.show();
+        }
+//3) Function for converting from Military time to Human Readable time
+        public String formatTime(int hourOfDay, int minute) {
+
+            // Convert military hour to 12-hour format
+            int displayHour = hourOfDay % 12;
+
+            // Handle midnight and noon
+            if (displayHour == 0) {
+                displayHour = 12;
             }
-        });
-    }
 
-    //Method for changing the amount of buttons on screen
-    public void updateVisibility(int amount){
-        //conditions deciding how many doses are selected
-        if(amount == 1){
-            //if only 1 needed hide the other two
-            doseTwoCont.setVisibility(View.GONE);
-            doseThreeCont.setVisibility(View.GONE);
-        }
-        else if (amount == 2){
-            //if only 2 selected make an extra one Visible and the other invisible
-            doseTwoCont.setVisibility(View.VISIBLE);
-            doseThreeCont.setVisibility(View.GONE);
-        }
-        else if(amount == 3){
-            //if 3 selected make all of them visible
-            doseTwoCont.setVisibility(View.VISIBLE);
-            doseThreeCont.setVisibility(View.VISIBLE);
-        }
-    }
+            // Determine AM or PM
+            String amPm;
 
+            if (hourOfDay >= 12) {
+                amPm = "PM";
+            } else {
+                amPm = "AM";
+            }
+
+            // Return formatted time
+            return String.format(
+                    java.util.Locale.US,
+                    "%d:%02d %s",
+                    displayHour,
+                    minute,
+                    amPm
+            );
+}
 
 }
