@@ -19,6 +19,10 @@ require_once "/var/www/private/connection.php";
 
 //Grab the raw data from the request body
 $rawInput = file_get_contents('php://input');
+
+//we need to set the rules for the cookie we are sending back before we send it back
+require_once "/var/www/private/cookieManager.php";
+
 //initiate the session from php side
 session_start();
 

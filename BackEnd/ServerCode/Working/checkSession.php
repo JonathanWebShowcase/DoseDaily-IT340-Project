@@ -1,10 +1,13 @@
 <?php
 
-    //tellPHP to start using sessions stored
-    session_start();
 
-    //check if GET is used at the HTTP request method
-    if($_SERVER["REQUEST_METHOD"] === "GET") {
+//we need to set the rules for the cookie we are sending back before we send it back
+require_once "/var/www/private/cookieManager.php";
+//Tells php to start using sessions 
+session_start();
+
+//check if GET is used at the HTTP request method
+if($_SERVER["REQUEST_METHOD"] === "GET") {
 
 //1) Check if the user has a valid session on server
         if(isset($_SESSION["logged_in"])){

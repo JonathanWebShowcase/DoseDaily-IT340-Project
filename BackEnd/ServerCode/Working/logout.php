@@ -1,5 +1,7 @@
 <?php
 
+//we need to set the rules for the cookie we are sending back before we send it back
+require_once "/var/www/private/cookieManager.php";
 // Start the existing PHP session.
 session_start();
 
