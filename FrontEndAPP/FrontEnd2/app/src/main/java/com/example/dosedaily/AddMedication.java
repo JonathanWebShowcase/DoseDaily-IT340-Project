@@ -10,6 +10,7 @@ import android.widget.Button;
 import android.widget.EditText;
 import android.widget.LinearLayout;
 import android.widget.Spinner;
+import android.widget.TextView;
 import android.widget.TimePicker;
 
 import androidx.appcompat.app.AlertDialog;
@@ -20,7 +21,12 @@ import androidx.core.view.WindowCompat;
 import androidx.core.view.WindowInsetsCompat;
 
 import org.json.JSONArray;
+import org.json.JSONException;
 import org.json.JSONObject;
+
+import java.util.regex.Pattern;
+
+import customJava.httpHandler;
 
 public class AddMedication extends AppCompatActivity {
 /*
@@ -39,6 +45,7 @@ public class AddMedication extends AppCompatActivity {
         Button buttonONE;
         Button buttonTWO;
         Button buttonTHREE;
+        TextView errorMessageBOX;
 
 //2) Initialize JSON object and variables to send to the backend
         //big JSON eventually being sent
@@ -77,6 +84,9 @@ public class AddMedication extends AppCompatActivity {
             buttonONE = findViewById(R.id.dose1Time);
             buttonTWO = findViewById(R.id.dose2Time);
             buttonTHREE = findViewById(R.id.dose3Time);
+
+            //Get the TextViews we need for this
+            errorMessageBOX = findViewById(R.id.medicationNameError);
 
             //We need to call this here so its ready. This method will initiate a listener on the spinner that handles calling the method when it changes
             populateDoses();
@@ -156,16 +166,43 @@ public class AddMedication extends AppCompatActivity {
 
 //4) Event for pressing the send button
         public void submitMedication(View view){
+            //grab user input for the medication name
             String medInput = medicationName.getText().toString().trim();
+            //validate the data we are putting into it
+            if(dataValidation(medInput) == false){
+                //exit the code if the validation failed
+                return;
+            }
 
-            System.out.println("============= AddMedication submitMedication Pressed and called =================");
-            System.out.println("Medication Name " + medInput);
-            System.out.println("Frequency " + medFrequency);
-            System.out.println("Selected time [0]" + selectedTimes[0]);
-            System.out.println("Selected time [1]" + selectedTimes[1]);
-            System.out.println("Selected time [2]" + selectedTimes[2]);
+            //Build out medication time Array
+            jsonArrayBuilder();
 
+            //Build Out MAIN JSON
+            try {
+                medicationJSON.put("name", medInput);
+                medicationJSON.put("frequency", medFrequency);
+                medicationJSON.put("times",scheduledTimes);
+            } catch (JSONException error){
+                error.printStackTrace();
+            }
 
+            //Make the HTTP request with the data and handle the return
+            httpHandler apiCall = new httpHandler(this);
+            apiCall.makeServerCall("addMedication.php", "POST",medicationJSON, new httpHandler.ApiResponseHandler() {
+                        @Override
+                        public void onSuccess(JSONObject response) {
+                            System.out.println("=============SUCCESS - AddMedication =================");
+                            System.out.println("SUCCESS RESPONSE: " + response);
+                        }
+                        @Override
+                        public void onError(int errorCode, String error) {
+                            System.out.println("=============Error - AddMedication =================");
+                            System.out.println("ERROR CODE: " + errorCode);
+                            System.out.println("ERROR RESPONSE: " + error);
+                        }
+
+                    }
+            );
 
         }
 
@@ -198,7 +235,10 @@ public class AddMedication extends AppCompatActivity {
 
 //2) Function for showing the Time picker box
         public void showTimePicker(int button){
+            //initialize empty button variable
             Button buttonUsed;
+
+            //Decide which button we clicked to change the value of the text
             if(button == 0){
                 buttonUsed = buttonONE;
             }
@@ -209,7 +249,7 @@ public class AddMedication extends AppCompatActivity {
                 buttonUsed = buttonTHREE;
             }
 
-
+            //JAVA functionality for setting up the time picker dialog
             TimePickerDialog timePicker = new TimePickerDialog(
                     this,
                     new TimePickerDialog.OnTimeSetListener() {
@@ -252,12 +292,57 @@ public class AddMedication extends AppCompatActivity {
 
             // Return formatted time
             return String.format(
+
                     java.util.Locale.US,
                     "%d:%02d %s",
                     displayHour,
                     minute,
                     amPm
             );
-}
+        }
+
+//4) Method For Front end Reg Ex
+        public boolean dataValidation(String medicationName){
+            //We only need to validate the name of the string since the rest is decided by the widgets
+            String nameRegex = "^[A-Za-z0-9]+$";
+
+            //Check if the name of the medication is valid
+            //check if first name is valid
+            if (Pattern.matches(nameRegex, medicationName) == false) {
+                //Prepare error
+                String errorMessage = "Invalid Medication Name \nNo Numbers \nNo Symbols";
+                //set the text view to the error
+                errorMessageBOX.setText(errorMessage);
+                //exit the code
+                System.out.println("Reg Ex test failed");
+                //return false if failed
+                return false;
+            }
+            //return true is passed
+            return true;
+        }
+
+//5) Function for building out the times array for the nested array within the JSON
+        public void jsonArrayBuilder(){
+            //reset with a new empty JSONarray when called just to clean out what was there before
+            scheduledTimes = new JSONArray();
+            //decide how many you need
+            switch (medFrequency) {
+                case 1:
+                    scheduledTimes.put(selectedTimes[0]);
+                    break;
+
+                case 2:
+                    scheduledTimes.put(selectedTimes[0]);
+                    scheduledTimes.put(selectedTimes[1]);
+                    break;
+
+                default:
+                    scheduledTimes.put(selectedTimes[0]);
+                    scheduledTimes.put(selectedTimes[1]);
+                    scheduledTimes.put(selectedTimes[2]);
+                    break;
+            }
+        }
 
 }
