@@ -56,12 +56,17 @@ public class HomePatient extends AppCompatActivity {
                         } catch (JSONException error) {
                             error.printStackTrace();
                         }
+
+                        //ake another
                     }
                     @Override
                     public void onError(int errorCode, String error) {
                         System.out.println("=============ERROR - HomePatient OnCreate CheckSession=================");
                         System.out.println("API ERROR CODE: " + errorCode);
                         System.out.println("API ERROR: " + error);
+
+                        //clear out client cookies
+                        apiCall.clearCookies();
 
                         //Move back to the front page
                         moveToHome();

@@ -2,6 +2,7 @@ package com.example.dosedaily;
 
 import android.app.TimePickerDialog;
 import android.content.DialogInterface;
+import android.content.Intent;
 import android.os.Bundle;
 import android.text.Editable;
 import android.view.View;
@@ -12,6 +13,7 @@ import android.widget.LinearLayout;
 import android.widget.Spinner;
 import android.widget.TextView;
 import android.widget.TimePicker;
+import android.widget.Toast;
 
 import androidx.appcompat.app.AlertDialog;
 import androidx.appcompat.app.AppCompatActivity;
@@ -19,6 +21,9 @@ import androidx.core.graphics.Insets;
 import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowCompat;
 import androidx.core.view.WindowInsetsCompat;
+
+import com.google.android.material.timepicker.MaterialTimePicker;
+import com.google.android.material.timepicker.TimeFormat;
 
 import org.json.JSONArray;
 import org.json.JSONException;
@@ -46,6 +51,7 @@ public class AddMedication extends AppCompatActivity {
         Button buttonTWO;
         Button buttonTHREE;
         TextView errorMessageBOX;
+        View loadingSpinner;
 
 //2) Initialize JSON object and variables to send to the backend
         //big JSON eventually being sent
@@ -87,6 +93,9 @@ public class AddMedication extends AppCompatActivity {
 
             //Get the TextViews we need for this
             errorMessageBOX = findViewById(R.id.medicationNameError);
+
+            //Assign the Spinner
+            loadingSpinner = findViewById(R.id.loadingOverlay);
 
             //We need to call this here so its ready. This method will initiate a listener on the spinner that handles calling the method when it changes
             populateDoses();
@@ -166,6 +175,9 @@ public class AddMedication extends AppCompatActivity {
 
 //4) Event for pressing the send button
         public void submitMedication(View view){
+            //Set the loading bar to visible at first
+            loadingSpinner.setVisibility(View.VISIBLE);
+
             //grab user input for the medication name
             String medInput = medicationName.getText().toString().trim();
             //validate the data we are putting into it
@@ -191,14 +203,40 @@ public class AddMedication extends AppCompatActivity {
             apiCall.makeServerCall("addMedication.php", "POST",medicationJSON, new httpHandler.ApiResponseHandler() {
                         @Override
                         public void onSuccess(JSONObject response) {
+                            //make the spinning wheel dissapear
+                            loadingSpinner.setVisibility(View.GONE);
+
                             System.out.println("=============SUCCESS - AddMedication =================");
                             System.out.println("SUCCESS RESPONSE: " + response);
+
+                            //Using the built in android toast to give messege to the client
+                            Toast.makeText(
+                                    AddMedication.this,
+                                    "Medication added successfully!",
+                                    Toast.LENGTH_SHORT
+                            ).show();
+
+                            //call finish to delete this from the app stack and move user back to the previous activity
+                            finish();
                         }
                         @Override
                         public void onError(int errorCode, String error) {
+                            //make the spinning wheel dissapear
+                            loadingSpinner.setVisibility(View.GONE);
+
                             System.out.println("=============Error - AddMedication =================");
                             System.out.println("ERROR CODE: " + errorCode);
                             System.out.println("ERROR RESPONSE: " + error);
+
+                            //Using the built in android toast
+                            Toast.makeText(
+                                    AddMedication.this,
+                                    "Error Adding Medication. \nPlease Try Again Later",
+                                    Toast.LENGTH_SHORT
+                            ).show();
+
+                            //send back to home screen
+                            finish();
                         }
 
                     }
@@ -250,25 +288,30 @@ public class AddMedication extends AppCompatActivity {
             }
 
             //JAVA functionality for setting up the time picker dialog
-            TimePickerDialog timePicker = new TimePickerDialog(
-                    this,
-                    new TimePickerDialog.OnTimeSetListener() {
-                        @Override
-                        public void onTimeSet(TimePicker view, int hourOfDay, int minute) {
-                            //set the string for the time selected when the user selects a time
-                            String selectedTime = String.format("%02d:%02d", hourOfDay, minute);
-                            //place value in corresponding array value
-                            selectedTimes[button] = selectedTime;
+            MaterialTimePicker timePicker = new MaterialTimePicker.Builder()
+                    .setTimeFormat(TimeFormat.CLOCK_12H)
+                    .setInputMode(MaterialTimePicker.INPUT_MODE_KEYBOARD)
+                    .setHour(8)
+                    .setMinute(0)
+                    .build();
 
-                            //Call method that sets the time back to human readable time and change the button
-                            String displayTime = formatTime(hourOfDay, minute);
-                            buttonUsed.setText(displayTime);
-                        }
-                    },
-                    //Set up the display we have
-                    8, 0, false
-            );
-            timePicker.show();
+            timePicker.addOnPositiveButtonClickListener(new View.OnClickListener() {
+                @Override
+                public void onClick(View view) {
+
+                    int hourOfDay = timePicker.getHour();
+                    int minute = timePicker.getMinute();
+
+                    String selectedTime = String.format("%02d:%02d", hourOfDay, minute);
+
+                    selectedTimes[button] = selectedTime;
+
+                    String displayTime = formatTime(hourOfDay, minute);
+                    buttonUsed.setText(displayTime);
+                }
+            });
+
+            timePicker.show(getSupportFragmentManager(), "TIME_PICKER");
         }
 //3) Function for converting from Military time to Human Readable time
         public String formatTime(int hourOfDay, int minute) {
@@ -304,13 +347,13 @@ public class AddMedication extends AppCompatActivity {
 //4) Method For Front end Reg Ex
         public boolean dataValidation(String medicationName){
             //We only need to validate the name of the string since the rest is decided by the widgets
-            String nameRegex = "^[A-Za-z0-9]+$";
+            String nameRegex = "^[A-Za-z0-9 ]+$";
 
             //Check if the name of the medication is valid
             //check if first name is valid
             if (Pattern.matches(nameRegex, medicationName) == false) {
                 //Prepare error
-                String errorMessage = "Invalid Medication Name \nNo Numbers \nNo Symbols";
+                String errorMessage = "Invalid Medication Name \nNo Symbols Allowed";
                 //set the text view to the error
                 errorMessageBOX.setText(errorMessage);
                 //exit the code
