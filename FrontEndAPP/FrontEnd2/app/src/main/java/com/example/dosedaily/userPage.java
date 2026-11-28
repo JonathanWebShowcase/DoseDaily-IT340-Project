@@ -15,7 +15,7 @@ import org.json.JSONObject;
 import java.net.CookieHandler;
 import java.net.CookieManager;
 
-import customJava.apiHandler;
+import customJava.httpHandler;
 
 public class userPage extends AppCompatActivity {
 
@@ -46,10 +46,10 @@ public class userPage extends AppCompatActivity {
     //method that will initiate the log out process
     public void logUserOut(View view){
         //create an object of the API handler class we made
-        apiHandler apiCall = new apiHandler();
+        httpHandler apiCall = new httpHandler(this);
 
         //make the call
-        apiCall.makeServerCall("logout.php", "GET",null, new apiHandler.ApiResponseHandler() {
+        apiCall.makeServerCall("logout.php", "GET",null, new httpHandler.ApiResponseHandler() {
                     // 4) Call the method that moves users based on what kind of account
                     @Override
                     public void onSuccess(JSONObject response) {

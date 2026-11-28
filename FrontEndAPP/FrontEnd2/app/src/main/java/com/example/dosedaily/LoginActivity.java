@@ -17,7 +17,7 @@ import org.json.JSONObject;
 
 import java.util.regex.Pattern;
 
-import customJava.apiHandler;
+import customJava.httpHandler;
 
 public class LoginActivity extends AppCompatActivity {
 /*
@@ -163,7 +163,7 @@ public class LoginActivity extends AppCompatActivity {
 //Method To Log The User In And call the MoveActivities Method
     public void loginAPIcaller(String emailInput, String passwordInput){
         //make new variable for API class I made
-        apiHandler apiCall = new apiHandler();
+        httpHandler apiCall = new httpHandler(this);
 
         //build out JSON with the request
         JSONObject userInfo = new JSONObject();
@@ -193,7 +193,7 @@ public class LoginActivity extends AppCompatActivity {
 
 
         //make the call
-        apiCall.makeServerCall("login.php", "POST", userInfo, new apiHandler.ApiResponseHandler() {
+        apiCall.makeServerCall("login.php", "POST", userInfo, new httpHandler.ApiResponseHandler() {
                     //4) Call the method that moves users based on what kind of account
                     @Override
                     public void onSuccess(JSONObject response) {

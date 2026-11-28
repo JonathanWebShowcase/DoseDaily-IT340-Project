@@ -15,7 +15,7 @@ import androidx.core.view.WindowInsetsCompat;
 import org.json.JSONException;
 import org.json.JSONObject;
 
-import customJava.apiHandler;
+import customJava.httpHandler;
 
 public class HomePatient extends AppCompatActivity {
 
@@ -31,13 +31,13 @@ public class HomePatient extends AppCompatActivity {
         });
 
 // 1) Make a GET request to the server to get the data from the client
-        apiHandler apiCall = new apiHandler();
+        httpHandler apiCall = new httpHandler(this);
 
         //assign reference to the XML ID
         et1 = findViewById(R.id.topBox);
 
         //make the call
-        apiCall.makeServerCall("checkSession.php", "GET",null, new apiHandler.ApiResponseHandler() {
+        apiCall.makeServerCall("checkSession.php", "GET",null, new httpHandler.ApiResponseHandler() {
                     // 4) Call the method that moves users based on what kind of account
                     @Override
                     public void onSuccess(JSONObject response) {

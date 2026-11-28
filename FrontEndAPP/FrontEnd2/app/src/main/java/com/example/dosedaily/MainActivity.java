@@ -12,7 +12,7 @@ import androidx.core.view.WindowInsetsCompat;
 
 import org.json.JSONObject;
 
-import customJava.apiHandler;
+import customJava.httpHandler;
 
 public class MainActivity extends AppCompatActivity {
 
@@ -28,10 +28,12 @@ public class MainActivity extends AppCompatActivity {
         });
 // 1) Make a GET request to the server to check if the users session is valid while the app is first loading
         //create the object
-        apiHandler apiCall = new apiHandler();
+//        apiHandler apiCall = new apiHandler();
+
+        httpHandler apiCall = new httpHandler(this);
 
         //make the call
-        apiCall.makeServerCall("checkSession.php", "GET",null, new apiHandler.ApiResponseHandler() {
+        apiCall.makeServerCall("checkSession.php", "GET",null, new httpHandler.ApiResponseHandler() {
                     @Override
                     public void onSuccess(JSONObject response) {
                         System.out.println("=============SUCCESS - MainActivity OnCreate CheckSession=================");

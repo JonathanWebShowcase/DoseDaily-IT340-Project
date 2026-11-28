@@ -20,7 +20,7 @@ import org.json.JSONObject;
 
 import java.util.regex.Pattern;
 
-import customJava.apiHandler;
+import customJava.httpHandler;
 
 public class RegisterActivity extends AppCompatActivity {
 
@@ -203,7 +203,7 @@ String typeInput;
 //2) Call method to make API call
         public void registerAPIcaller(String firstNameInput, String lastNameInput, String emailInput, String passInput, String typeInput){
             //make new variable for API class I made
-            apiHandler apiCall = new apiHandler();
+            httpHandler apiCall = new httpHandler(this);
 
             //build out JSON with the request
             JSONObject userInfo = new JSONObject();
@@ -237,7 +237,7 @@ String typeInput;
 
 
             //make the call
-            apiCall.makeServerCall("register.php", "POST", userInfo, new apiHandler.ApiResponseHandler() {
+            apiCall.makeServerCall("register.php", "POST", userInfo, new httpHandler.ApiResponseHandler() {
                         // 4) Call the method that moves users based on what kind of account
                         @Override
                         public void onSuccess(JSONObject response) {
