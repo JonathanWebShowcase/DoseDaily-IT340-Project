@@ -21,142 +21,161 @@ import org.json.JSONObject;
 import customJava.httpHandler;
 
 public class HomePatient extends AppCompatActivity {
+/*
+==============================================================================================
+                            HEADER AREA
+                    - Establish All necessary pieces of the program before process
+==============================================================================================
+ */
 
-    ChipGroup dayPicker;
-    @Override
-    protected void onCreate(Bundle savedInstanceState) {
-        super.onCreate(savedInstanceState);
-        WindowCompat.enableEdgeToEdge(getWindow());
-        setContentView(R.layout.activity_home_patient);
-        ViewCompat.setOnApplyWindowInsetsListener(findViewById(R.id.main), (v, insets) -> {
-            Insets systemBars = insets.getInsets(WindowInsetsCompat.Type.systemBars());
-            v.setPadding(systemBars.left, systemBars.top, systemBars.right, systemBars.bottom);
-            return insets;
+//1) Define XML widgets used throught the app
+        ChipGroup dayPicker;
+        TextView et1;
 
-        });
+/*
+==============================================================================================
+                            EVENT PROCESSING
+                    - Handles Major Processes of the script using helper functions below
+==============================================================================================
+ */
 
-        //Adding the ChipGroup functionality
-        dayPicker = findViewById(R.id.dayPicker);
+//A) On create initialize the Chip view and call checkSession.php
+        @Override
+        protected void onCreate(Bundle savedInstanceState) {
+        //required chunk for handling XML and initializing app
+                super.onCreate(savedInstanceState);
+                WindowCompat.enableEdgeToEdge(getWindow());
+                setContentView(R.layout.activity_home_patient);
+                ViewCompat.setOnApplyWindowInsetsListener(findViewById(R.id.main), (v, insets) -> {
+                    Insets systemBars = insets.getInsets(WindowInsetsCompat.Type.systemBars());
+                    v.setPadding(systemBars.left, systemBars.top, systemBars.right, systemBars.bottom);
+                    return insets;
+                });
 
-        //total options
-        String[] days = {"M", "Tu", "W", "Th", "F", "Sa", "Su"};
+        //1) Add the ChipGroup functionality
+                //assign value to the variable
+                dayPicker = findViewById(R.id.dayPicker);
 
-        for (int i = 0; i < days.length; i++) {
+                //Set up the total options for what we need
+                String[] days = {"M", "Tu", "W", "Th", "F", "Sa", "Su"};
 
-            Chip chip = new Chip(this);
+                //Loop through the days and add a chip button for every option
+                for (int i = 0; i < days.length; i++) {
+                //1) create variable
+                        Chip chip = new Chip(this);
+                //2) Set text of variable
+                        chip.setText(days[i]);
+                //3) tell java its clickable
+                        chip.setCheckable(true);
+                //4) Give it an ID
+                        chip.setId(View.generateViewId());
+                //5) add the chip to the ChipGroup
+                        dayPicker.addView(chip);
+                }
 
-            chip.setText(days[i]);
-            chip.setCheckable(true);
-            chip.setId(View.generateViewId());
+        //2) Listen for day selection changes
+                dayPicker.setOnCheckedStateChangeListener((group, checkedIds) -> {
+                    if (!checkedIds.isEmpty()) {
+                        int selectedID = checkedIds.get(0);
+                        Chip selectedChip = group.findViewById(selectedID);
+                        String selectedDay = selectedChip.getText().toString();
+                    }
+                });
 
-            dayPicker.addView(chip);
+        //3) Make a GET request to the server to get the data from the client
+                //create initial object based on httpHandler class
+                httpHandler apiCall = new httpHandler(this);
+
+                //assign reference to the XML ID
+                et1 = findViewById(R.id.textView3);
+
+                //make the call
+                apiCall.makeServerCall("checkSession.php", "GET",null, new httpHandler.ApiResponseHandler() {
+        // 4) OnSuccess put users first name in the top
+                            @Override
+                            public void onSuccess(JSONObject response) {
+                            //1) Get the string for the JSON
+                                    try {
+                                        // Grab the firstname from the JSON
+                                        String firstname = response.getString("firstname");
+
+                                        // Update the TextView
+                                        et1.setText("Welcome :" + firstname);
+
+                                    } catch (JSONException error) {
+                                        error.printStackTrace();
+                                    }
+                            }
+        //5) OnError Call function to send user back to the homescreen and clear the local cookies
+                            @Override
+                            public void onError(int errorCode, String error) {
+                                    System.out.println("=============ERROR - HomePatient OnCreate CheckSession=================");
+                                    System.out.println("API ERROR CODE: " + errorCode);
+                                    System.out.println("API ERROR: " + error);
+
+                                    //clear out client cookies
+                                    apiCall.clearCookies();
+
+                                    //Move back to the front page
+                                    moveToHome();
+                            }
+                        }
+                );
         }
 
-        // 3. Listen for day selection changes
-        dayPicker.setOnCheckedStateChangeListener((group, checkedIds) -> {
 
-            if (!checkedIds.isEmpty()) {
+//B) method to move user to add medication activity
+        public void moveToAddMed(View view){
+        //1) create an intent to prepare the moving of activities
+                Intent addMedIntent = new Intent(
+                        HomePatient.this,
+                        AddMedication.class);
 
-                int selectedID = checkedIds.get(0);
+        //2) move the user to the activity
+                startActivity(addMedIntent);
+        }
 
-                Chip selectedChip = group.findViewById(selectedID);
+//C) Method to move user to the user details page
+        public void moveToUser(View view){
+        //1) make an intent to prepare the moving of activities
+                Intent moveUserIntent = new Intent(
+                        HomePatient.this,
+                        userPage.class);
 
-                String selectedDay = selectedChip.getText().toString();
-
-                // Load medications for selectedDay
-            }
-
-        });
-
-// 1) Make a GET request to the server to get the data from the client
-        httpHandler apiCall = new httpHandler(this);
-
-        //assign reference to the XML ID
-        et1 = findViewById(R.id.textView3);
-
-        //make the call
-        apiCall.makeServerCall("checkSession.php", "GET",null, new httpHandler.ApiResponseHandler() {
-                    // 4) Call the method that moves users based on what kind of account
-                    @Override
-                    public void onSuccess(JSONObject response) {
-                        System.out.println("=============SUCCESS - HomePatient OnCreate CheckSession=================");
-                        System.out.println("GET REQUEST SUCCESS RESPONSE: " + response);
-
-                        //Change the front og the user by grabbing JSON response
-                        //JAVA requres some kind of try catch for handling a bas JSON response
-                        try {
-                            // Grab the firstname from the JSON
-                            String firstname = response.getString("firstname");
-
-                            // Update the TextView
-                            et1.setText(firstname);
-
-                        } catch (JSONException error) {
-                            error.printStackTrace();
-                        }
-                    }
-                    @Override
-                    public void onError(int errorCode, String error) {
-                        System.out.println("=============ERROR - HomePatient OnCreate CheckSession=================");
-                        System.out.println("API ERROR CODE: " + errorCode);
-                        System.out.println("API ERROR: " + error);
-
-                        //clear out client cookies
-                        apiCall.clearCookies();
-
-                        //Move back to the front page
-                        moveToHome();
-                    }
-
-                }
-        );
+        //2) actually move the thing
+                startActivity(moveUserIntent);
+        }
 
 
-    }
+/*
+==============================================================================================
+                            FUNCTIONS USED
+                    - All Core functions go that aid the processes above
+==============================================================================================
+ */
+//1) Function for moving user back to the home page on server session error
+        public void moveToHome(){
+        //1) create intent for sending user back to the home page
+                Intent homePageIntent = new Intent(
+                        HomePatient.this,
+                        MainActivity.class );
 
-    //Create variable that will hold the reference to the top box in home page
-    TextView et1;
+        //2) We need to set up flags which tells android to clear the activity stack before this so users cant go backwards
+                homePageIntent.setFlags(
+                        //sets this the HomePatient as the new root of the tasks
+                        Intent.FLAG_ACTIVITY_NEW_TASK |
+                        //clears the previous stack so users cant go back
+                        Intent.FLAG_ACTIVITY_CLEAR_TASK
+                );
+        //3) Move the user back to the homepage
+                startActivity(homePageIntent);
+        }
 
+//2) Function for calling getMedication onSuccessfull return of medications
+        
 
+//3) Function for generating the card view onSuccessfull return of medications
+        public void showMedication(JSONObject response){
 
-    //method to move user to add medication activity
-    public void moveToAddMed(View view){
-        //make an intent to prepare the moving of activities
-        Intent addMedIntent = new Intent(
-                HomePatient.this,
-                AddMedication.class);
-
-        //actually move the user to the activity
-        startActivity(addMedIntent);
-    }
-
-    //Method for using user to the user details page
-    public void moveToUser(View view){
-        //make an intent to prepare the moving of activities
-        Intent moveUserIntent = new Intent(
-                HomePatient.this,
-                userPage.class);
-
-        //actually move the thing
-        startActivity(moveUserIntent);
-    }
-
-    //Method for moving user back to the home page on server session error
-    public void moveToHome(){
-        //create intent for sending user back to the home page
-        Intent homePageIntent = new Intent(
-                HomePatient.this,
-                MainActivity.class );
-
-        //We need to set up flags which tells android to clear the activity stack before this so users cant go backwards
-        homePageIntent.setFlags(
-                //sets this the HomePatient as the new root of the tasks
-                Intent.FLAG_ACTIVITY_NEW_TASK |
-                //clears the previous stack so users cant go back
-                Intent.FLAG_ACTIVITY_CLEAR_TASK
-        );
-
-        startActivity(homePageIntent);
-    }
-
+        }
 }

@@ -92,7 +92,7 @@ public class LoginActivity extends AppCompatActivity {
                     loginAPIcaller(emailInput, passwordInput);
             }
 
-    /*
+/*
 ==============================================================================================
                             FUNCTIONS USED
                     - All Core functions go that aid the processes above
