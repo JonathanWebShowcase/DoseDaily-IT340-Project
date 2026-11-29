@@ -11,13 +11,20 @@ import androidx.core.graphics.Insets;
 import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowCompat;
 import androidx.core.view.WindowInsetsCompat;
+import androidx.recyclerview.widget.LinearLayoutManager;
+import androidx.recyclerview.widget.RecyclerView;
 
 import com.google.android.material.chip.Chip;
 import com.google.android.material.chip.ChipGroup;
 
+import org.json.JSONArray;
 import org.json.JSONException;
 import org.json.JSONObject;
 
+import java.util.ArrayList;
+
+import customJava.Medication;
+import customJava.MedicationAdapter;
 import customJava.httpHandler;
 
 public class HomePatient extends AppCompatActivity {
@@ -31,6 +38,12 @@ public class HomePatient extends AppCompatActivity {
 //1) Define XML widgets used throught the app
         ChipGroup dayPicker;
         TextView et1;
+        //create initial object based on httpHandler class
+        httpHandler apiCall = new httpHandler(this);
+        //Class variable for holding the medications we get from the server
+        ArrayList<Medication> medicationList = new ArrayList<>();
+        RecyclerView medicationRecycler;
+        MedicationAdapter medicationAdapter;
 
 /*
 ==============================================================================================
@@ -51,6 +64,14 @@ public class HomePatient extends AppCompatActivity {
                     v.setPadding(systemBars.left, systemBars.top, systemBars.right, systemBars.bottom);
                     return insets;
                 });
+        //Initialize Recycle View functionality
+                medicationRecycler = findViewById(R.id.RecyclerOne);
+
+                medicationAdapter = new MedicationAdapter(medicationList);
+
+                medicationRecycler.setLayoutManager(new LinearLayoutManager(this));
+
+                medicationRecycler.setAdapter(medicationAdapter);
 
         //1) Add the ChipGroup functionality
                 //assign value to the variable
@@ -69,7 +90,9 @@ public class HomePatient extends AppCompatActivity {
                         chip.setCheckable(true);
                 //4) Give it an ID
                         chip.setId(View.generateViewId());
-                //5) add the chip to the ChipGroup
+                //5) Give the chips a tag we can use to tell the cards which day to display
+                        chip.setTag(i + 1);
+                //6) add the chip to the ChipGroup
                         dayPicker.addView(chip);
                 }
 
@@ -77,16 +100,17 @@ public class HomePatient extends AppCompatActivity {
                 dayPicker.setOnCheckedStateChangeListener((group, checkedIds) -> {
                     if (!checkedIds.isEmpty()) {
                         int selectedID = checkedIds.get(0);
+
                         Chip selectedChip = group.findViewById(selectedID);
-                        String selectedDay = selectedChip.getText().toString();
+
+                        int selectedDay = (int) selectedChip.getTag();
+
+                        filterMedications(selectedDay);
                     }
                 });
 
         //3) Make a GET request to the server to get the data from the client
-                //create initial object based on httpHandler class
-                httpHandler apiCall = new httpHandler(this);
-
-                //assign reference to the XML ID
+                // assign reference to the XML ID
                 et1 = findViewById(R.id.textView3);
 
                 //make the call
@@ -105,6 +129,8 @@ public class HomePatient extends AppCompatActivity {
                                     } catch (JSONException error) {
                                         error.printStackTrace();
                                     }
+                            //2) Call function for getting medication data from server
+                                    getMedication();
                             }
         //5) OnError Call function to send user back to the homescreen and clear the local cookies
                             @Override
@@ -172,10 +198,67 @@ public class HomePatient extends AppCompatActivity {
         }
 
 //2) Function for calling getMedication onSuccessfull return of medications
-        
+        public void getMedication(){
+        //1) We will reuse the same thing we used above
+                apiCall.makeServerCall("getMedications.php", "GET",null, new httpHandler.ApiResponseHandler() {
+        //2) OnSuccess
+                            @Override
+                            public void onSuccess(JSONObject response) {
+                            //1) Try catch for trying to build objects with return
+                                    try {
+                                    //1) Grabs all the medicationdetails  from the return JSON
+                                            JSONArray medications = response.getJSONArray("medications");
+
+                                    //2) Loop through amount of medication you got
+                                            for (int i = 0; i < medications.length(); i++) {
+                                            //1) Hold one single medication
+                                                    JSONObject medication = medications.getJSONObject(i);
+
+                                            //3) build object with out custom class based on the above JSON we built
+                                                    Medication newMedication = new Medication(
+                                                            medication.getInt("id"),
+                                                            medication.getString("name"),
+                                                            medication.getString("icon"),
+                                                            medication.getInt("day"),
+                                                            medication.getString("time"),
+                                                            medication.getInt("frequency")
+                                                    );
+
+                                            //4) add the newMedication into the class arraylist
+                                                    medicationList.add(newMedication);
+                                        }
+
+                                    //3) get recycle view to change the data
+                                            filterMedications(1);
+                                    } catch (JSONException error) {
+                                        error.printStackTrace();
+                                    }
+                            }
+                            //5) OnError Call function to send user back to the homescreen and clear the local cookies
+                            @Override
+                            public void onError(int errorCode, String error) {
+                                System.out.println("=============ERROR - HomePatient  getMedications =================");
+                                System.out.println("API ERROR CODE: " + errorCode);
+                                System.out.println("API ERROR: " + error);
+
+                            }
+                        }
+                );
+        }
 
 //3) Function for generating the card view onSuccessfull return of medications
-        public void showMedication(JSONObject response){
+            public void filterMedications(int selectedDay) {
 
-        }
+                ArrayList<Medication> dailyMedications = new ArrayList<>();
+
+                for (Medication medication : medicationList) {
+
+                    if (medication.getDay() == selectedDay) {
+
+                        dailyMedications.add(medication);
+                    }
+                }
+
+                medicationAdapter.updateMedications(dailyMedications);
+            }
 }
