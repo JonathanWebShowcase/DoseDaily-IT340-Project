@@ -3,6 +3,7 @@ package com.example.dosedaily;
 import android.app.TimePickerDialog;
 import android.content.DialogInterface;
 import android.content.Intent;
+import android.graphics.Color;
 import android.os.Bundle;
 import android.text.Editable;
 import android.view.View;
@@ -21,7 +22,12 @@ import androidx.core.graphics.Insets;
 import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowCompat;
 import androidx.core.view.WindowInsetsCompat;
+import androidx.recyclerview.widget.LinearLayoutManager;
+import androidx.recyclerview.widget.RecyclerView;
 
+import com.google.android.material.chip.Chip;
+import com.google.android.material.chip.ChipGroup;
+import com.google.android.material.snackbar.Snackbar;
 import com.google.android.material.timepicker.MaterialTimePicker;
 import com.google.android.material.timepicker.TimeFormat;
 
@@ -29,8 +35,12 @@ import org.json.JSONArray;
 import org.json.JSONException;
 import org.json.JSONObject;
 
+import java.util.ArrayList;
+import java.util.List;
 import java.util.regex.Pattern;
 
+import customJava.MedicationIcon;
+import customJava.MedicationIconAdapter;
 import customJava.httpHandler;
 
 public class AddMedication extends AppCompatActivity {
@@ -51,7 +61,19 @@ public class AddMedication extends AppCompatActivity {
         Button buttonTWO;
         Button buttonTHREE;
         TextView errorMessageBOX;
+        TextView timeErrorBox;
+        TextView dayPickerErrorBox;
         View loadingSpinner;
+        ChipGroup dayPicker;
+
+        //All the stuff for the Icon Recycle view
+        RecyclerView iconRecyclerView;
+
+        ArrayList<MedicationIcon> medicationIcons;
+
+        MedicationIconAdapter iconAdapter;
+
+        String selectedIcon = "pill_ic";
 
 //2) Initialize JSON object and variables to send to the backend
         //big JSON eventually being sent
@@ -93,9 +115,51 @@ public class AddMedication extends AppCompatActivity {
 
             //Get the TextViews we need for this
             errorMessageBOX = findViewById(R.id.medicationNameError);
+            timeErrorBox = findViewById(R.id.doseErrorBox);
+            dayPickerErrorBox = findViewById(R.id.dayPickeErrorBox);
 
             //Assign the Spinner
             loadingSpinner = findViewById(R.id.loadingOverlay);
+
+            //Adding the ChipGroup functionality
+            dayPicker = findViewById(R.id.dayPicker);
+
+            //total options
+            String[] days = {"M", "Tu", "W", "Th", "F", "Sa", "Su"};
+
+            //Loop through length and populate the chip selector
+            for (int i = 0; i < days.length; i++) {
+
+                Chip chip = new Chip(this);
+
+                chip.setText(days[i]);
+                chip.setCheckable(true);
+                chip.setClickable(true);
+
+                // Store the actual day number
+                chip.setTag(i + 1);
+
+                dayPicker.addView(chip);
+            }
+
+
+            //Stuff for the Recycle view
+            iconRecyclerView = findViewById(R.id.iconRecyclerView);
+
+            medicationIcons = new ArrayList<>();
+
+            medicationIcons.add(new MedicationIcon("pill_ic", R.drawable.pill_ic));
+            medicationIcons.add(new MedicationIcon("vitamin_ic", R.drawable.vitamin_ic));
+            medicationIcons.add(new MedicationIcon("syringe_ic", R.drawable.syringe_ic));
+            medicationIcons.add(new MedicationIcon("drops_ic", R.drawable.drops_ic));
+
+            iconAdapter = new MedicationIconAdapter(medicationIcons, selectedIcon);
+
+            iconRecyclerView.setLayoutManager(
+                    new LinearLayoutManager(this, LinearLayoutManager.HORIZONTAL, false)
+            );
+
+            iconRecyclerView.setAdapter(iconAdapter);
 
             //We need to call this here so its ready. This method will initiate a listener on the spinner that handles calling the method when it changes
             populateDoses();
@@ -175,72 +239,111 @@ public class AddMedication extends AppCompatActivity {
 
 //4) Event for pressing the send button
         public void submitMedication(View view){
-            //Set the loading bar to visible at first
-            loadingSpinner.setVisibility(View.VISIBLE);
+                selectedIcon = iconAdapter.getSelectedIcon();
 
-            //grab user input for the medication name
-            String medInput = medicationName.getText().toString().trim();
-            //validate the data we are putting into it
-            if(dataValidation(medInput) == false){
-                //exit the code if the validation failed
-                return;
-            }
+        //1) Get list of days selected AND name of medication
+                //Array list of selected days
+                List<Integer> selectedDays = new ArrayList<>();
 
-            //Build out medication time Array
-            jsonArrayBuilder();
+                //Loop throguh and add the corresponding integer of the array
+                for (int i = 0; i < dayPicker.getChildCount(); i++) {
 
-            //Build Out MAIN JSON
-            try {
-                medicationJSON.put("name", medInput);
-                medicationJSON.put("frequency", medFrequency);
-                medicationJSON.put("times",scheduledTimes);
-            } catch (JSONException error){
-                error.printStackTrace();
-            }
+                    Chip chip = (Chip) dayPicker.getChildAt(i);
 
-            //Make the HTTP request with the data and handle the return
-            httpHandler apiCall = new httpHandler(this);
-            apiCall.makeServerCall("addMedication.php", "POST",medicationJSON, new httpHandler.ApiResponseHandler() {
-                        @Override
-                        public void onSuccess(JSONObject response) {
-                            //make the spinning wheel dissapear
-                            loadingSpinner.setVisibility(View.GONE);
-
-                            System.out.println("=============SUCCESS - AddMedication =================");
-                            System.out.println("SUCCESS RESPONSE: " + response);
-
-                            //Using the built in android toast to give messege to the client
-                            Toast.makeText(
-                                    AddMedication.this,
-                                    "Medication added successfully!",
-                                    Toast.LENGTH_SHORT
-                            ).show();
-
-                            //call finish to delete this from the app stack and move user back to the previous activity
-                            finish();
-                        }
-                        @Override
-                        public void onError(int errorCode, String error) {
-                            //make the spinning wheel dissapear
-                            loadingSpinner.setVisibility(View.GONE);
-
-                            System.out.println("=============Error - AddMedication =================");
-                            System.out.println("ERROR CODE: " + errorCode);
-                            System.out.println("ERROR RESPONSE: " + error);
-
-                            //Using the built in android toast
-                            Toast.makeText(
-                                    AddMedication.this,
-                                    "Error Adding Medication. \nPlease Try Again Later",
-                                    Toast.LENGTH_SHORT
-                            ).show();
-
-                            //send back to home screen
-                            finish();
-                        }
-
+                    if (chip.isChecked()) {
+                        selectedDays.add((Integer) chip.getTag());
                     }
-            );
+                }
+
+        //3) grab user input for the medication name
+                String medInput = medicationName.getText().toString().trim();
+                //validate the data we are putting into it (ALSO FREQUENCY BUT THATS GLOBAL)
+                if(dataValidation(medInput, selectedDays) == false){
+                    //exit the code if the validation failed
+                    return;
+                }
+
+        //4) Build out medication time Array AND day of week Array
+                //code to build out depending on the values provided
+                jsonArrayBuilder();
+                //just shove whats in there since it cant be empty at this point
+                JSONArray daysJSON = new JSONArray(selectedDays);
+
+        //5) Build Out MAIN JSON
+                try {
+                    medicationJSON.put("name", medInput);
+                    medicationJSON.put("frequency", medFrequency);
+                    medicationJSON.put("times",scheduledTimes);
+                    medicationJSON.put("days", daysJSON);
+                    medicationJSON.put("icon", selectedIcon);
+                } catch (JSONException error){
+                    error.printStackTrace();
+                }
+
+                //Set the loading bar to visible at first
+                loadingSpinner.setVisibility(View.VISIBLE);
+
+        //6) Make the HTTP request with the data and handle the return
+                httpHandler apiCall = new httpHandler(this);
+                apiCall.makeServerCall("addMedication.php", "POST",medicationJSON, new httpHandler.ApiResponseHandler() {
+        //7)Handle Success
+                            @Override
+                            public void onSuccess(JSONObject response) {
+                            //1) make the spinning wheel dissapear
+                                    loadingSpinner.setVisibility(View.GONE);
+
+                                    System.out.println("=============SUCCESS - AddMedication =================");
+                                    System.out.println("SUCCESS RESPONSE: " + response);
+
+                            //2) creates new diolauge box
+                                    AlertDialog.Builder builder = new AlertDialog.Builder(AddMedication.this);
+
+                                    //Set text for box
+                                    builder.setTitle("Success!");
+                                    builder.setMessage("Your medication was successfully added.");
+
+                                    //This prevents the user from interacting with the UI while the box is open
+                                    builder.setCancelable(false);
+
+                            //3) Pressing OK on the messege will run finish()
+                                    builder.setPositiveButton("OK", new DialogInterface.OnClickListener() {
+                                        @Override
+                                        public void onClick(DialogInterface dialog, int which) {
+                                            //onClick will send the user back to the activity they were at before
+                                            finish();
+                                        }
+                                    });
+
+                                    //Handle Showing the diolauge box
+                                    AlertDialog dialog = builder.create();
+                                    dialog.show();
+                            }
+                            @Override
+                            public void onError(int errorCode, String error) {
+                            //1) make the spinning wheel dissapear
+                                    loadingSpinner.setVisibility(View.GONE);
+
+                                    System.out.println("=============Error - AddMedication =================");
+                                    System.out.println("ERROR CODE: " + errorCode);
+                                    System.out.println("ERROR RESPONSE: " + error);
+
+                            //2) Create the SnackBar error messege
+                                    Snackbar snackbar = Snackbar.make(
+                                            findViewById(R.id.main),
+                                            "Error adding Medication\nPlease Try Again Later",
+                                            Snackbar.LENGTH_LONG
+                                    );
+
+                                    //Style the snackbar
+                                    snackbar.setBackgroundTint(Color.parseColor("#db331d"));
+                                    snackbar.setTextColor(Color.WHITE);
+
+                                    //Call the snackbar
+                                    snackbar.show();
+                            }
+
+                        }
+                );
 
         }
 
@@ -345,22 +448,48 @@ public class AddMedication extends AppCompatActivity {
         }
 
 //4) Method For Front end Reg Ex
-        public boolean dataValidation(String medicationName){
-            //We only need to validate the name of the string since the rest is decided by the widgets
+        public boolean dataValidation(String medicationName, List selectedDays){
+            //Clear out error boxes at first
+            errorMessageBOX.setText("");
+            timeErrorBox.setText("");
+            dayPickerErrorBox.setText("");
+
+            //Check if the selected days are empty
+            if (selectedDays.isEmpty()){
+                dayPickerErrorBox.setText("Please Select At least One Day");
+                return false;
+            }
+
+            //define name RegEx
             String nameRegex = "^[A-Za-z0-9 ]+$";
 
             //Check if the name of the medication is valid
-            //check if first name is valid
             if (Pattern.matches(nameRegex, medicationName) == false) {
                 //Prepare error
                 String errorMessage = "Invalid Medication Name \nNo Symbols Allowed";
                 //set the text view to the error
                 errorMessageBOX.setText(errorMessage);
                 //exit the code
-                System.out.println("Reg Ex test failed");
-                //return false if failed
                 return false;
             }
+
+            //Set the initial boolean to false
+            boolean missingTime = false;
+
+            //Check if any of the inputs are null for selected medFrequency
+            for (int i = 0; i < medFrequency; i++) {
+                if (selectedTimes[i] == null) {
+                    missingTime = true;
+                    break;
+                }
+            }
+
+            //If it fails the test
+            if (missingTime) {
+                timeErrorBox.setText("Please select a time for each dose.");
+                return false;
+            }
+
             //return true is passed
             return true;
         }

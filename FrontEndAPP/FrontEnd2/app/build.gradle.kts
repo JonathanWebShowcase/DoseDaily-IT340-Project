@@ -42,4 +42,5 @@ dependencies {
     androidTestImplementation(libs.espresso.core)
     androidTestImplementation(libs.ext.junit)
     implementation("com.github.franmontiel:PersistentCookieJar:v1.0.1")
+    implementation("com.google.android.material:material:1.12.0")
 }
