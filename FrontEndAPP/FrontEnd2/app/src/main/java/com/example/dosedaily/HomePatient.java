@@ -12,6 +12,9 @@ import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowCompat;
 import androidx.core.view.WindowInsetsCompat;
 
+import com.google.android.material.chip.Chip;
+import com.google.android.material.chip.ChipGroup;
+
 import org.json.JSONException;
 import org.json.JSONObject;
 
@@ -19,6 +22,7 @@ import customJava.httpHandler;
 
 public class HomePatient extends AppCompatActivity {
 
+    ChipGroup dayPicker;
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
@@ -28,13 +32,47 @@ public class HomePatient extends AppCompatActivity {
             Insets systemBars = insets.getInsets(WindowInsetsCompat.Type.systemBars());
             v.setPadding(systemBars.left, systemBars.top, systemBars.right, systemBars.bottom);
             return insets;
+
+        });
+
+        //Adding the ChipGroup functionality
+        dayPicker = findViewById(R.id.dayPicker);
+
+        //total options
+        String[] days = {"M", "Tu", "W", "Th", "F", "Sa", "Su"};
+
+        for (int i = 0; i < days.length; i++) {
+
+            Chip chip = new Chip(this);
+
+            chip.setText(days[i]);
+            chip.setCheckable(true);
+            chip.setId(View.generateViewId());
+
+            dayPicker.addView(chip);
+        }
+
+        // 3. Listen for day selection changes
+        dayPicker.setOnCheckedStateChangeListener((group, checkedIds) -> {
+
+            if (!checkedIds.isEmpty()) {
+
+                int selectedID = checkedIds.get(0);
+
+                Chip selectedChip = group.findViewById(selectedID);
+
+                String selectedDay = selectedChip.getText().toString();
+
+                // Load medications for selectedDay
+            }
+
         });
 
 // 1) Make a GET request to the server to get the data from the client
         httpHandler apiCall = new httpHandler(this);
 
         //assign reference to the XML ID
-        et1 = findViewById(R.id.topBox);
+        et1 = findViewById(R.id.textView3);
 
         //make the call
         apiCall.makeServerCall("checkSession.php", "GET",null, new httpHandler.ApiResponseHandler() {
@@ -56,8 +94,6 @@ public class HomePatient extends AppCompatActivity {
                         } catch (JSONException error) {
                             error.printStackTrace();
                         }
-
-                        //ake another
                     }
                     @Override
                     public void onError(int errorCode, String error) {

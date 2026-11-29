@@ -142,7 +142,8 @@
 
                 <androidx.recyclerview.widget.RecyclerView
                     android:id="@+id/iconRecyclerView"
-                    android:layout_width="match_parent"
+                    android:layout_width="wrap_content"
+                    android:gravity="center"
                     android:layout_height="75dp"
                     android:layout_marginTop="24dp"
                     android:clipToPadding="false"
