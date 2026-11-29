@@ -31,280 +31,145 @@ public class RegisterActivity extends AppCompatActivity {
 ==============================================================================================
  */
 
-    //Build In Android Lifecycle method that runs when the app is first booted on clients phone
-    @Override
-    protected void onCreate(Bundle savedInstanceState) {
-        super.onCreate(savedInstanceState);
-        WindowCompat.enableEdgeToEdge(getWindow());
-        setContentView(R.layout.activity_register);
-        /*
-            USED TO FIX THE KEYBOARD ISSUE
+//1) Initialize Variables to hold XML widgets
+        Spinner typeSpinner;
 
-            before the edge-edge tells android to render android elements like keyboard OVER the app
+        EditText firstNameBox;
+        EditText lastNameBox;
+        EditText emailBox;
+        EditText passWordBox;
+        EditText confPassBox;
 
-            we used built in WindowInsetsListener that tells the XML to calculate the height of the kayboard and move the XML on top of it
-            it takes the height of the keyboard and automatically sets it as bottom padding effectivley moving it up above the kayboard
+        //create all the variables for the text views here
+        TextView firstNameMessBox;
+        TextView lastNameMessBox;
+        TextView emailMessBox;
+        TextView passMessBox;
+        TextView passConfMessBox;
+        TextView finalMessageBox;
 
-         */
-        ScrollView scrollView = findViewById(R.id.scrollView);
-        ViewCompat.setOnApplyWindowInsetsListener(scrollView, (v, insets) -> {
-            Insets systemBars = insets.getInsets(WindowInsetsCompat.Type.systemBars());
-            Insets imeInsets = insets.getInsets(WindowInsetsCompat.Type.ime());
+        //Empty String to fill stuff
+        String errorMessage;
+        String typeInput;
 
-            int bottomPadding = Math.max(imeInsets.bottom, systemBars.bottom);
 
-            v.setPadding(
-                    systemBars.left,
-                    systemBars.top,
-                    systemBars.right,
-                    bottomPadding
-            );
 
-            return insets;
-        });
+//2) Call OnCreate a Build In Android Lifecycle method that runs when the app is first booted on clients phone
+        @Override
+        protected void onCreate(Bundle savedInstanceState) {
+            super.onCreate(savedInstanceState);
+            WindowCompat.enableEdgeToEdge(getWindow());
+            setContentView(R.layout.activity_register);
+            /*
+                USED TO FIX THE KEYBOARD ISSUE
+
+                before the edge-edge tells android to render android elements like keyboard OVER the app
+
+                we used built in WindowInsetsListener that tells the XML to calculate the height of the kayboard and move the XML on top of it
+                it takes the height of the keyboard and automatically sets it as bottom padding effectivley moving it up above the kayboard
+
+             */
+            ScrollView scrollView = findViewById(R.id.scrollView);
+            ViewCompat.setOnApplyWindowInsetsListener(scrollView, (v, insets) -> {
+                Insets systemBars = insets.getInsets(WindowInsetsCompat.Type.systemBars());
+                Insets imeInsets = insets.getInsets(WindowInsetsCompat.Type.ime());
+
+                int bottomPadding = Math.max(imeInsets.bottom, systemBars.bottom);
+
+                v.setPadding(
+                        systemBars.left,
+                        systemBars.top,
+                        systemBars.right,
+                        bottomPadding
+                );
+
+                return insets;
+            });
 
         //Assign the INPUT XML references
-        firstNameBox = findViewById(R.id.firstNameInput);
-        lastNameBox = findViewById(R.id.lastNameInput);
-        emailBox = findViewById(R.id.emailInput);
-        passWordBox = findViewById(R.id.passInput);
-        confPassBox = findViewById(R.id.passConfInput);
+            firstNameBox = findViewById(R.id.firstNameInput);
+            lastNameBox = findViewById(R.id.lastNameInput);
+            emailBox = findViewById(R.id.emailInput);
+            passWordBox = findViewById(R.id.passInput);
+            confPassBox = findViewById(R.id.passConfInput);
 
         //Assign the OUTPUT XML references
-        firstNameMessBox = findViewById(R.id.firstNameConfMess);
-        lastNameMessBox = findViewById(R.id.lastNameConfMess);
-        emailMessBox = findViewById(R.id.emailConfMess);
-        passMessBox = findViewById(R.id.passwordMess);
-        passConfMessBox = findViewById(R.id.passwordConfMess);
-        finalMessageBox = findViewById(R.id.bigErrorMessage);
+            firstNameMessBox = findViewById(R.id.firstNameConfMess);
+            lastNameMessBox = findViewById(R.id.lastNameConfMess);
+            emailMessBox = findViewById(R.id.emailConfMess);
+            passMessBox = findViewById(R.id.passwordMess);
+            passConfMessBox = findViewById(R.id.passwordConfMess);
+            finalMessageBox = findViewById(R.id.bigErrorMessage);
 
         //Assign Spinner XML reference
-        typeSpinner = findViewById(R.id.userTypeSpinner);
-        //we need to initialize the method for changing data
-        chooseType();
-    }
-
-//Create Variable for Spinner Widget for deciding patient or caregiver
-Spinner typeSpinner;
-
-//create variables for all the edit texts here
-EditText firstNameBox;
-EditText lastNameBox;
-EditText emailBox;
-EditText passWordBox;
-EditText confPassBox;
-
-//create all the variables for the text views here
-TextView firstNameMessBox;
-TextView lastNameMessBox;
-TextView emailMessBox;
-TextView passMessBox;
-TextView passConfMessBox;
-TextView finalMessageBox;
-
-//Empty String to fill stuff
-String errorMessage;
-String typeInput;
-
+            typeSpinner = findViewById(R.id.userTypeSpinner);
+        //we need to call the method for changing data here
+            chooseType();
+        }
 
 /*
 ==============================================================================================
-                            PROCESSING AREA
-                    - Handles Major Processes of the script using helper functions below
+                            EVENT PROCESSING
+        - Handles Major Events of the script and calls helper functions below
 ==============================================================================================
  */
 
-
-//1) Grab inputs and sanitize the data
+//A) Register Button clicked
         public void registerClicked(View view) {
-            //Get data
-            String firstNameInput = firstNameBox.getText().toString().trim();
-            String lastNameInput = lastNameBox.getText().toString().trim();
-            String emailInput = emailBox.getText().toString().trim();
-            String passInput = passWordBox.getText().toString().trim();
-            String confirmPassInput = confPassBox.getText().toString().trim();
+        //1) Get all the User Input Submited
+                String firstNameInput = firstNameBox.getText().toString().trim();
+                String lastNameInput = lastNameBox.getText().toString().trim();
+                String emailInput = emailBox.getText().toString().trim();
+                String passInput = passWordBox.getText().toString().trim();
+                String confirmPassInput = confPassBox.getText().toString().trim();
 
-            //Name regular expression
-            String nameRegex = "^[A-Za-z]+$";
-            //Email Regular Expression (an @ symbol and must have .com|.edu|.org)
-            String emailRegex = "^[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\\.(com|edu|org)$";
-            //Password Regular Expression (minimum of 1 Upper, 1 Lower, 1 Symbol, 1 Number)
-            String passwordRegex = "^(?=.*[a-z])(?=.*[A-Z])(?=.*\\d)(?=.*[@$!%*?&])[A-Za-z\\d@$!%*?&]{8,}$";
+        //2) Validate Data using regular expressions
+                boolean dataIsValid = validateInput(firstNameInput, lastNameInput, emailInput, passInput, confirmPassInput);
 
-            //check if first name is valid
-            if (Pattern.matches(nameRegex, firstNameInput) == false) {
-                //Prepare error
-                errorMessage = "Invalid First Name \nNo Numbers \nNo Symbols";
-                //set the text view to the error
-                firstNameMessBox.setText(errorMessage);
-                //exit the code
-                return;
-            }
-            else {
-                firstNameMessBox.setText("");
-            }
-
-            //check if last name is valid
-            if (Pattern.matches(nameRegex, lastNameInput) == false) {
-                //Prepare error
-                errorMessage = "Invalid Last Name \nNo Numbers \nNo Symbols";
-                //set the text view to the error
-                lastNameMessBox.setText(errorMessage);
-                //exit the code
-                return;
-            }
-            else {
-                lastNameMessBox.setText("");
-            }
-
-            //check if email is valid
-            if (Pattern.matches(emailRegex, emailInput) == false) {
-                //Prepare error
-                errorMessage = "Invalid Email Input\nPlease enter a valid email ending in .com, .edu, or .org";
-                //set the text view to the error
-                emailMessBox.setText(errorMessage);
-                //exit the code
-                return;
-            }
-            else {
-                emailMessBox.setText("");
-            }
-
-            //check if password is valid
-            if (Pattern.matches(passwordRegex, passInput) == false) {
-                //Prepare error
-                errorMessage = "Password Input Must Have\n-------------------\n \n1 Symbol \n From - @$!%*?& \n1 Uppercase \n1 Lowercase \n1 Number \n8 Characters Long";
-                //set the text view to the error
-                passMessBox.setText(errorMessage);
-                //exit the code
-                return;
-            }
-            else {
-                passMessBox.setText("");
-            }
-
-            //check if confirm password matches the original password ( we need to use ! because .equals will return true and trigger the condition)
-            if (!confirmPassInput.equals(passInput)) {
-                //Prepare error
-                errorMessage = "Password Do Not Match";
-                //set the text view to the error
-                passConfMessBox.setText(errorMessage);
-                //exit the code
-                return;
-            }
-            else {
-                passConfMessBox.setText("");
-            }
-            //On success and ending this method it means all the things are now working and you try to make the call
-            registerAPIcaller(firstNameInput, lastNameInput, emailInput, passInput, typeInput);
-
-    }
-
-//2) Call method to make API call
-        public void registerAPIcaller(String firstNameInput, String lastNameInput, String emailInput, String passInput, String typeInput){
-            //make new variable for API class I made
-            httpHandler apiCall = new httpHandler(this);
-
-            //build out JSON with the request
-            JSONObject userInfo = new JSONObject();
-        /*
-            EXPECTED OUTPUT
-            {
-                "firstname" => a,
-                "lastname" => b,
-                "email" => c,
-                "password" => d
-                "type" => e
-            }
-
-            EXPECTED INPUT
-            {
-                "firstname" => b,
-                "userID" => c,
-                "type" => d
-            }
-         */
-            //populate JSON (JAVA demands try catch for everything because compiled)
-            try {
-                userInfo.put("firstname", firstNameInput);
-                userInfo.put("lastname", lastNameInput);
-                userInfo.put("email", emailInput);
-                userInfo.put("password", passInput);
-                userInfo.put("type", typeInput);
-            } catch (JSONException error){
-                error.printStackTrace();
-            }
-
-
-            //make the call
-            apiCall.makeServerCall("register.php", "POST", userInfo, new httpHandler.ApiResponseHandler() {
-                        // 4) Call the method that moves users based on what kind of account
-                        @Override
-                        public void onSuccess(JSONObject response) {
-                            System.out.println("=============SUCCESS - RegisterActivity =================");
-                            System.out.println("SUCCESS RESPONSE: " + response);
-// 3) Move User to the home page
-                            moveActivities(response);
-                        }
-                        @Override
-                        public void onError(int errorCode, String error) {
-                            //clear out errors initially
-                            emailMessBox.setText("");
-                            finalMessageBox.setText("");
-
-                            //if the error is 409 meaning the email already exists give a proper response ot the user
-                            if (errorCode == 409){
-                                emailMessBox.setText("Email Already In Use");
-                            } else{
-                                //on all other errors print to the system
-                                finalMessageBox.setText("Error Creating Account");
-                                System.out.println("=============ERROR - RegisterActivity =================");
-                                System.out.println("API ERROR: " + error);
-                            }
-
-                        }
-
-                    }
-            );
+        //3) When data is valid make HTTP request
+                if (dataIsValid){
+                    //On success and ending this method it means all the things are now working and you try to make the call
+                    registerAPIcaller(firstNameInput, lastNameInput, emailInput, passInput, typeInput);
+                }
+                else{
+                    return;
+                }
         }
-
 
         
 /*
 ==============================================================================================
-                            METHODS USED
-                    - All Core functions go that aid the processes above
+                            FUNCTIONS  USED
+            -   All Helper functions go that aid the events above
 ==============================================================================================
  */
 
-
-
-    //Method that controls the spinner and which option the user chose
+//1) Method that controls the spinner and which option the user chose
         public void chooseType(){
-            //tell java to listen to the OnItemSelectedListener for the spinner which only runs when the item inside the spinner has been changed
-            //The AdapterView is a built in thing within java for android that gives us methods we need to make things happen. By using new we are creating an instance of this without needing a variable of it
-            typeSpinner.setOnItemSelectedListener(new AdapterView.OnItemSelectedListener() {
-                @Override
-                public void onItemSelected(AdapterView<?> parent, View view, int position, long id) {
-                    //AdapterView<?> decides which of the items was selected
-                    //position will hold the array value of the item selected
+                //tell java to listen to the OnItemSelectedListener for the spinner which only runs when the item inside the spinner has been changed
+                //The AdapterView is a built in thing within java for android that gives us methods we need to make things happen. By using new we are creating an instance of this without needing a variable of it
+                typeSpinner.setOnItemSelectedListener(new AdapterView.OnItemSelectedListener() {
+                    @Override
+                    public void onItemSelected(AdapterView<?> parent, View view, int position, long id) {
+                        //AdapterView<?> decides which of the items was selected
+                        //position will hold the array value of the item selected
 
-                    if(position == 0){
-                        typeInput = "patient";
-                    } else if (position == 1) {
-                        typeInput = "caregiver";
+                        if(position == 0){
+                            typeInput = "patient";
+                        } else if (position == 1) {
+                            typeInput = "caregiver";
+                        }
                     }
-                }
 
-                @Override
-                public void onNothingSelected(AdapterView<?> parent) {
-                    //This is what is called when theres nothing changed in the spinner
-                    typeInput = "patient";
-                }
-            });
+                    @Override
+                    public void onNothingSelected(AdapterView<?> parent) {
+                        //This is what is called when theres nothing changed in the spinner
+                        typeInput = "patient";
+                    }
+                });
         }
 
-    //Method that handles moving the user from activity
+//2) Method that handles moving the user from activity
         public void moveActivities(JSONObject response){
 
             /*
@@ -353,6 +218,130 @@ String typeInput;
             }
         }
 
+//3) Validate User input
+        public boolean validateInput(String firstName, String lastName, String email, String password, String confPass){
+        //1) Initialize RegEx used
+                String nameRegex = "^[A-Za-z]+$";
+                //Email Regular Expression (an @ symbol and must have .com|.edu|.org)
+                String emailRegex = "^[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\\.(com|edu|org)$";
+                //Password Regular Expression (minimum of 1 Upper, 1 Lower, 1 Symbol, 1 Number)
+                String passwordRegex = "^(?=.*[a-z])(?=.*[A-Z])(?=.*\\d)(?=.*[@$!%*?&])[A-Za-z\\d@$!%*?&]{8,}$";
+
+        //2) check if first name is valid
+                if (Pattern.matches(nameRegex, firstName) == false) {
+                    //Prepare error
+                    errorMessage = "Invalid First Name \nNo Numbers \nNo Symbols";
+                    //set the text view to the error
+                    firstNameMessBox.setText(errorMessage);
+                    //exit the code
+                    return false;
+                }
+                else {
+                    firstNameMessBox.setText("");
+                }
+
+        //3) check if last name is valid
+                if (Pattern.matches(nameRegex, lastName) == false) {
+                    //Prepare error
+                    errorMessage = "Invalid Last Name \nNo Numbers \nNo Symbols";
+                    //set the text view to the error
+                    lastNameMessBox.setText(errorMessage);
+                    //exit the code
+                    return false;
+                }
+                else {
+                    lastNameMessBox.setText("");
+                }
+
+        //4) check if email is valid
+                if (Pattern.matches(emailRegex, email) == false) {
+                    //Prepare error
+                    errorMessage = "Invalid Email Input\nPlease enter a valid email ending in .com, .edu, or .org";
+                    //set the text view to the error
+                    emailMessBox.setText(errorMessage);
+                    //exit the code
+                    return false;
+                }
+                else {
+                    emailMessBox.setText("");
+                }
+
+        //5) check if password is valid
+                if (Pattern.matches(passwordRegex, password) == false) {
+                    //Prepare error
+                    errorMessage = "Password Input Must Have\n-------------------\n \n1 Symbol \n From - @$!%*?& \n1 Uppercase \n1 Lowercase \n1 Number \n8 Characters Long";
+                    //set the text view to the error
+                    passMessBox.setText(errorMessage);
+                    //exit the code
+                    return false;
+                }
+                else {
+                    passMessBox.setText("");
+                }
+
+                //check if confirm password matches the original password ( we need to use ! because .equals will return true and trigger the condition)
+                if (!confPass.equals(password)) {
+                    //Prepare error
+                    errorMessage = "Password Do Not Match";
+                    //set the text view to the error
+                    passConfMessBox.setText(errorMessage);
+                    //exit the code
+                    return false;
+                }
+                else {
+                    passConfMessBox.setText("");
+                }
+
+        //6) return true if all tests passed
+                return true;
+        }
+
+//4) Funcction for making HTTP request to the server  method to make API call
+        public void registerAPIcaller(String firstNameInput, String lastNameInput, String emailInput, String passInput, String typeInput){
+        //1) Initialize the apiHandler and JSON
+                httpHandler apiCall = new httpHandler(this);
+
+                //Initialize JSON with the request
+                JSONObject userInfo = new JSONObject();
+
+        //2) populate JSON (JAVA demands try catch for everything because compiled)
+                try {
+                    userInfo.put("firstname", firstNameInput);
+                    userInfo.put("lastname", lastNameInput);
+                    userInfo.put("email", emailInput);
+                    userInfo.put("password", passInput);
+                    userInfo.put("type", typeInput);
+                } catch (JSONException error){
+                    error.printStackTrace();
+                }
+
+
+        //3) make the server request and handle the response
+                apiCall.makeServerCall("register.php", "POST", userInfo, new httpHandler.ApiResponseHandler() {
+                            @Override
+                            public void onSuccess(JSONObject response) {
+        //4) Move User to the home page on successfull login
+                                    moveActivities(response);
+                            }
+                            @Override
+                            public void onError(int errorCode, String error) {
+                            //1) clear out errors initially
+                                    emailMessBox.setText("");
+                                    finalMessageBox.setText("");
+
+                            //2) if the error is 409 meaning the email already exists give a proper response ot the user
+                                    if (errorCode == 409){
+                                        emailMessBox.setText("Email Already In Use");
+                                    } else{
+                                        //on all other errors print to the system
+                                        finalMessageBox.setText("Error Creating Account");
+                                        System.out.println("=============ERROR - RegisterActivity =================");
+                                        System.out.println("API ERROR: " + error);
+                                    }
+                            }
+                        }
+                );
+        }
 }
 
 
