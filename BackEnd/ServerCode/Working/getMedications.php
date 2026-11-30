@@ -37,6 +37,7 @@
 //5) Send user bback array
         $returnJSON = [
             "success" => true,
+            "date" => date('N'),
             "medications" => $results
         ];
 
