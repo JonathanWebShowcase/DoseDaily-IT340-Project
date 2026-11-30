@@ -208,7 +208,11 @@
         }
 
         //function to add info to the database 
+        
+//function to add medication and its dose tracker record
         function insertMedication($pdo, $JSON, $day, $time){
+
+                //1) Insert medication
                 $sql = "INSERT INTO medication
                         (userID, name, frequency, day, `time`, icon)
                         VALUES (:userID, :name, :frequency, :day, :time, :icon)";
@@ -223,10 +227,33 @@
                         ':time'      => $time,
                         ':icon'      => $JSON["icon"]
                 ]);
-                
-                //we cant send an error from here because it will break if trying to insert multiple so just return the response 
-                return $result;
-        }
+
+                //2) Check that medication was inserted
+                if(!$result){
+                        return false;
+                }
+
+                //3) Retrieve the newly generated medication ID
+                $medID = $pdo->lastInsertId();
+
+                //4) Insert corresponding dose tracker record
+                $sql = "INSERT INTO doseTracker
+                        (userID, medID, `time`, taken, notification)
+                        VALUES (:userID, :medID, :time, :taken, :notification)";
+
+                $stmt = $pdo->prepare($sql);
+
+                $result = $stmt->execute([
+                        ':userID'       => $_SESSION["userID"],
+                        ':medID'        => $medID,
+                        ':time'         => $time,
+                        ':taken'        => 0,
+                        ':notification' => 0
+                ]);
+
+                //5) Return result
+        return $result;
+}
 
         //Function to send working response 
         function serverReturn(){
