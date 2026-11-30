@@ -1,6 +1,7 @@
 package com.example.dosedaily;
 
 import android.os.Bundle;
+import android.view.View;
 import android.widget.ImageView;
 import android.widget.TextView;
 
@@ -14,6 +15,7 @@ import org.json.JSONException;
 import org.json.JSONObject;
 
 import customJava.httpHandler;
+import customJava.UIhandler;
 
 public class medicationDetails extends AppCompatActivity {
 /*
@@ -24,22 +26,16 @@ public class medicationDetails extends AppCompatActivity {
  */
 
 //1) Define XML and class level Variables needed thruought the script
+        View mainView;
+        httpHandler apiCall;
+        View loadingSpinner;
         int medicationID;
-        int medicationDAY;
-        String medicationNAME;
-        String medicationTIME;
-        String medicationICON;
         String dayString;
         String timeString;
 
         TextView medicationName;
         TextView medicationTime;
         ImageView iconHolder;
-
-        httpHandler apiCall = new httpHandler(this);
-
-
-
 
 /*
 ==============================================================================================
@@ -60,6 +56,13 @@ public class medicationDetails extends AppCompatActivity {
                     v.setPadding(systemBars.left, systemBars.top, systemBars.right, systemBars.bottom);
                     return insets;
                 });
+        //Get XMl references
+                //Assign reference to the root of the XML
+                mainView = findViewById(R.id.main);
+                apiCall = new httpHandler(this);
+                //Assign the Spinner
+                loadingSpinner = findViewById(R.id.loadingOverlay);
+
         //1) Grab intent information we got from moving activities
                 //-1 will be the default value if nothing is found so we can error parse it
                 medicationID = getIntent().getIntExtra("medicationID", -1);
@@ -72,11 +75,14 @@ public class medicationDetails extends AppCompatActivity {
                 //built out endpoint string
                 String endpoint = "getDetails.php?medID=" + medicationID;
 
+                UIhandler.showSpinner(loadingSpinner);
         //3) Call server to retrieve medication details
                 apiCall.makeServerCall(endpoint, "GET",null, new httpHandler.ApiResponseHandler() {
         //4) onSuccess update the US
                             @Override
                             public void onSuccess(JSONObject response) {
+                            //hide spinner
+                                    UIhandler.hideSpinner(loadingSpinner);
                             //1) try catch to build out JSON response
                                     try {
                                     //1) Hold initial JSON
@@ -96,9 +102,13 @@ public class medicationDetails extends AppCompatActivity {
        //5) onError handle the error
                             @Override
                             public void onError(int errorCode, String error) {
-                                System.out.println("=============ERROR - medication details =================");
-                                System.out.println("API ERROR CODE: " + errorCode);
-                                System.out.println("API ERROR: " + error);
+                            //Hide Spinning wheel
+                                    UIhandler.hideSpinner(loadingSpinner);
+                            //1) check if 401
+                                    if(errorCode == 401){
+                                            UIhandler.sessionExpired(medicationDetails.this, apiCall);
+                                            return;
+                                    }
                             }
                         }
                 );

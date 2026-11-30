@@ -27,6 +27,7 @@ import java.util.ArrayList;
 import customJava.Medication;
 import customJava.MedicationAdapter;
 import customJava.httpHandler;
+import customJava.UIhandler;
 
 public class HomePatient extends AppCompatActivity {
 /*
@@ -37,15 +38,17 @@ public class HomePatient extends AppCompatActivity {
  */
 
 //1) Define XML widgets used throught the app
+        View mainView;
+        httpHandler apiCall;
+        View loadingSpinner;
         ChipGroup dayPicker;
         TextView et1;
         TextView et2;
-        //create initial object based on httpHandler class
-        httpHandler apiCall = new httpHandler(this);
         //Class variable for holding the medications we get from the server
         ArrayList<Medication> medicationList = new ArrayList<>();
         RecyclerView medicationRecycler;
         MedicationAdapter medicationAdapter;
+        private boolean firstResume = true;
 
 /*
 ==============================================================================================
@@ -66,7 +69,15 @@ public class HomePatient extends AppCompatActivity {
                     v.setPadding(systemBars.left, systemBars.top, systemBars.right, systemBars.bottom);
                     return insets;
                 });
-        //1) Initialize Recycle View functionality
+        //1) Assign references to the XML widgets I need
+                //Assign reference to the root of the XML
+                mainView = findViewById(R.id.main);
+                apiCall = new httpHandler(this);
+
+                //Get reference to the spinner container
+                loadingSpinner = findViewById(R.id.loadingOverlay);
+
+        //2) Initialize Recycle View functionality
                 //Make reference to the XML widget
                 medicationRecycler = findViewById(R.id.RecyclerOne);
 
@@ -79,7 +90,7 @@ public class HomePatient extends AppCompatActivity {
                 //This one will tell it which class to use as its adapter which we made ourselves
                 medicationRecycler.setAdapter(medicationAdapter);
 
-        //2) Add the ChipGroup functionality
+        //3) Add the ChipGroup functionality
                 //assign XML value to the variable
                 dayPicker = findViewById(R.id.dayPicker);
 
@@ -102,7 +113,7 @@ public class HomePatient extends AppCompatActivity {
                         dayPicker.addView(chip);
                 }
 
-        //3) Listen for day selection changes to update the RecyclerView and the TextView
+        //4) Listen for day selection changes to update the RecyclerView and the TextView
                 et2 = findViewById(R.id.DateView1);
                 //here we put an OnClick event for the DayPicker ChipGroup so any click will run this
                 dayPicker.setOnCheckedStateChangeListener((group, checkedIds) -> {
@@ -124,13 +135,16 @@ public class HomePatient extends AppCompatActivity {
                         }
                 });
 
-        //4) Make a GET request to the server to get the data from the client
+        //5) Make a GET request to the server to get the data from the client
                 // assign reference to the XML ID
                 et1 = findViewById(R.id.textView3);
 
+                //show the spinning wheel
+                UIhandler.showSpinner(loadingSpinner);
+
                 //make the call
                 apiCall.makeServerCall("checkSession.php", "GET",null, new httpHandler.ApiResponseHandler() {
-        //5) OnSuccess put users first name in the top
+        //6) OnSuccess put users first name in the top
                             @Override
                             public void onSuccess(JSONObject response) {
                             //1) Get the string for the JSON
@@ -147,23 +161,35 @@ public class HomePatient extends AppCompatActivity {
                             //2) Call function for getting medication data from server
                                     getMedication();
                             }
-        //6) OnError Call function to send user back to the homescreen and clear the local cookies
+        //7) OnError Call function to send user back to the homescreen and clear the local cookies
                             @Override
                             public void onError(int errorCode, String error) {
-                                    System.out.println("=============ERROR - HomePatient OnCreate CheckSession=================");
-                                    System.out.println("API ERROR CODE: " + errorCode);
-                                    System.out.println("API ERROR: " + error);
-
-                                    //clear out client cookies
-                                    apiCall.clearCookies();
-
-                                    //Move back to the front page
-                                    moveToHome();
+                            //1) check if 401 error
+                                    if(errorCode == 401){
+                                            UIhandler.sessionExpired(HomePatient.this, apiCall);
+                                            return;
+                                    }
+                            //2) Log the error
+                                    UIhandler.logError("HomePatient.java", "OnCreate", errorCode, error);
+                                    UIhandler.hideSpinner(loadingSpinner);
                             }
                         }
                 );
         }
 
+//B) On resume for when user comes back to the home screen gets new data
+        @Override
+        protected void onResume() {
+                super.onResume();
+
+        //On resume will run on start as well so we need to have a boolean check to ensure its only being called when people come back to the screen
+                if (firstResume) {
+                    firstResume = false;
+                    return;
+                }
+
+                getMedication();
+        }
 
 //B) method to move user to add medication activity
         public void moveToAddMed(View view){
@@ -194,36 +220,24 @@ public class HomePatient extends AppCompatActivity {
                     - All Core functions go that aid the processes above
 ==============================================================================================
  */
-//1) Function for moving user back to the home page on server session error
-        public void moveToHome(){
-        //1) create intent for sending user back to the home page
-                Intent homePageIntent = new Intent(
-                        HomePatient.this,
-                        MainActivity.class );
 
-        //2) We need to set up flags which tells android to clear the activity stack before this so users cant go backwards
-                homePageIntent.setFlags(
-                        //sets this the HomePatient as the new root of the tasks
-                        Intent.FLAG_ACTIVITY_NEW_TASK |
-                        //clears the previous stack so users cant go back
-                        Intent.FLAG_ACTIVITY_CLEAR_TASK
-                );
-        //3) Move the user back to the homepage
-                startActivity(homePageIntent);
-        }
-
-//2) Function for calling getMedication onSuccessfull return of medications
+//1) Function for calling getMedication onSuccessfull return of medications
         public void getMedication(){
+                UIhandler.showSpinner(loadingSpinner);
         //1) We will reuse the same thing we used above
                 apiCall.makeServerCall("getMedications.php", "GET",null, new httpHandler.ApiResponseHandler() {
         //2) OnSuccess
                             @Override
                             public void onSuccess(JSONObject response) {
+                            //hide the spinning wheel
+                                    UIhandler.hideSpinner(loadingSpinner);
                             //1) Try catch for trying to build objects with return
                                     try {
                                     //1) Grabs all the medication details  from the return JSON
                                             JSONArray medications = response.getJSONArray("medications");
 
+                                            //Clear before adding new ones
+                                            medicationList.clear();
                                     //2) Loop through amount of medication you got and create objects of each
                                             for (int i = 0; i < medications.length(); i++) {
                                             //1) Hold one single medication in JSON object
@@ -272,16 +286,25 @@ public class HomePatient extends AppCompatActivity {
         //3) handle Error
                             @Override
                             public void onError(int errorCode, String error) {
-                                System.out.println("=============ERROR - HomePatient  getMedications =================");
-                                System.out.println("API ERROR CODE: " + errorCode);
-                                System.out.println("API ERROR: " + error);
+                            //hide the spinning wheel
+                                    UIhandler.hideSpinner(loadingSpinner);
+                            //1) check if error is 401
+                                    if(errorCode ==401){
+                                            UIhandler.sessionExpired(HomePatient.this, apiCall);
+                                            return;
+                                    }
+                            //2) display error message
+                                    UIhandler.showError(mainView, "Error Retrieving Medications");
+
+                            //3) Log the error
+                                    UIhandler.logError("HomePatient.java","getMedication()", errorCode, error);
                             }
                         }
                 );
         }
 
-//3) Function for generating the card view onSuccessfull return of medications
-            public void filterMedications(int selectedDay) {
+//2) Function for generating the card view onSuccessfull return of medications
+        public void filterMedications(int selectedDay) {
             //1) make new temporary array to hold all the medication for that specific day
                     ArrayList<Medication> dailyMedications = new ArrayList<>();
 
@@ -298,8 +321,8 @@ public class HomePatient extends AppCompatActivity {
                     medicationAdapter.updateMedications(dailyMedications);
             }
 
-//4) Function for deciding which day of the week it is based on INT
-            public String chooseDate(int number){
+//3) Function for deciding which day of the week it is based on INT
+        public String chooseDate(int number){
             //1) Set up switch statement
                 //Decide what the text on the front should be
                     switch (number) {

@@ -14,6 +14,7 @@ import androidx.core.view.WindowInsetsCompat;
 import org.json.JSONObject;
 
 import customJava.httpHandler;
+import customJava.UIhandler;
 
 public class MainActivity extends AppCompatActivity {
 /*
@@ -22,8 +23,19 @@ public class MainActivity extends AppCompatActivity {
                     - Establish All necessary pieces of the program before process
 ==============================================================================================
  */
+        httpHandler apiCall;
+        View loadingSpinner;
+        View mainView;
 
-//1) call the onCreate method to initialize app
+/*
+==============================================================================================
+                            EVENT PROCESSING
+        - Handles Major Events of the script and calls helper functions below
+==============================================================================================
+ */
+
+
+//A) - call the onCreate method to initialize app
         @Override
         protected void onCreate(Bundle savedInstanceState) {
                 super.onCreate(savedInstanceState);
@@ -35,39 +47,37 @@ public class MainActivity extends AppCompatActivity {
                     return insets;
                 });
 
-        //1) Assign a reference to the spinner on the XML
-                View loadingSpinner = findViewById(R.id.loadingOverlay);
+        //1) Assign Major XML widget referenes
+                //Spinning wheel
+                loadingSpinner = findViewById(R.id.loadingOverlay);
+                //Assign reference to the root of the XML
+                mainView = findViewById(R.id.main);
+                apiCall = new httpHandler(this);
 
-        //2) create the api object
-                httpHandler apiCall = new httpHandler(this);
+        //2) Set the loading bar to visible at first using custom class
+                UIhandler.showSpinner(loadingSpinner);
 
-        //3) Set the loading bar to visible at first
-                loadingSpinner.setVisibility(View.VISIBLE);
-        //4) make the call
+        //3) make the call
                 apiCall.makeServerCall("checkSession.php", "GET",null, new httpHandler.ApiResponseHandler() {
-                            @Override
-                            public void onSuccess(JSONObject response) {
-                            //1) hide the spinner
-                                    loadingSpinner.setVisibility(View.GONE);
-                            //2) Call funtion to move user based on account type
-                                    loggedUserMove(response);
-                            }
-                            @Override
-                            public void onError(int errorCode, String error) {
-                            //1) Hide the spinner
-                                    loadingSpinner.setVisibility(View.GONE);
-                            }
+                        @Override
+                        public void onSuccess(JSONObject response) {
+                        //1) hide the spinner
+                                UIhandler.hideSpinner(loadingSpinner);
+                        //2) Call funtion to move user based on account type
+                                loggedUserMove(response);
                         }
-                );
+                        @Override
+                        public void onError(int errorCode, String error) {
+                        //2) Hide the spinner
+                                UIhandler.hideSpinner(loadingSpinner);
+                        //3) Log the error
+                                UIhandler.logError("MainActivity.java", "OnCreate", errorCode, error);
+                        }
+                    }
+            );
         }
 
-/*
-==============================================================================================
-                            EVENT PROCESSING
-        - Handles Major Events of the script and calls helper functions below
-==============================================================================================
- */
-//A) - Push Login Button
+//B) - Push Login Button
         public void openLogin(View view){
         //1) Create the intent for moving onto the login Activity
                 Intent loginIntent = new Intent(

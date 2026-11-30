@@ -17,6 +17,7 @@ import org.json.JSONObject;
 
 import java.util.regex.Pattern;
 
+import customJava.UIhandler;
 import customJava.httpHandler;
 
 public class LoginActivity extends AppCompatActivity {
@@ -28,6 +29,9 @@ public class LoginActivity extends AppCompatActivity {
  */
 
 //1) Initialize the variables for XML widgets
+        View mainView;
+        httpHandler apiCall;
+        View loadingSpinner;
         EditText et1;
         EditText et2;
         TextView errorMessage;
@@ -49,6 +53,13 @@ public class LoginActivity extends AppCompatActivity {
                 et1 = findViewById(R.id.emailInput);
                 et2 = findViewById(R.id.passInput);
                 errorMessage = findViewById(R.id.errorTextView);
+
+                apiCall = new httpHandler(this);
+
+                mainView = findViewById(R.id.main);
+
+                //Get reference to the spinner container
+                loadingSpinner = findViewById(R.id.loadingOverlay);
         }
 /*
 ==============================================================================================
@@ -100,9 +111,8 @@ public class LoginActivity extends AppCompatActivity {
  */
 
 //1) Method To Log The User In And call the MoveActivities Method
-    public void loginAPIcaller(String emailInput, String passwordInput){
+        public void loginAPIcaller(String emailInput, String passwordInput){
     //1) make new variable for API class I made and initialize JSON
-            httpHandler apiCall = new httpHandler(this);
             JSONObject userInfo = new JSONObject();
 
                 /*
@@ -129,11 +139,13 @@ public class LoginActivity extends AppCompatActivity {
                 error.printStackTrace();
             }
 
+            UIhandler.showSpinner(loadingSpinner);
 
     //3) make the HTTP request to the server
             apiCall.makeServerCall("login.php", "POST", userInfo, new httpHandler.ApiResponseHandler() {
                         @Override
                         public void onSuccess(JSONObject response) {;
+                                UIhandler.hideSpinner(loadingSpinner);
                         //Call function to move user to the right homepage
                                 moveActivities(response);
                         }
@@ -141,6 +153,9 @@ public class LoginActivity extends AppCompatActivity {
                         public void onError(int errorCode, String error) {
                         //Set error text
                                 errorMessage.setText("Invalid User");
+                        //Hide the spinning wheel
+                                UIhandler.hideSpinner(loadingSpinner);
+                                UIhandler.logError("LoginActivity", "LoginAPICaller", errorCode, error);
                         }
                     }
             );

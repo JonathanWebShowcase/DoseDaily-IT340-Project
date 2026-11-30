@@ -21,6 +21,7 @@ import org.json.JSONObject;
 import java.util.regex.Pattern;
 
 import customJava.httpHandler;
+import customJava.UIhandler;
 
 public class RegisterActivity extends AppCompatActivity {
 
@@ -32,6 +33,10 @@ public class RegisterActivity extends AppCompatActivity {
  */
 
 //1) Initialize Variables to hold XML widgets
+        View mainView;
+        httpHandler apiCall;
+        View loadingSpinner;
+
         Spinner typeSpinner;
 
         EditText firstNameBox;
@@ -85,6 +90,13 @@ public class RegisterActivity extends AppCompatActivity {
 
                 return insets;
             });
+        //Assing XML inputs
+            //Assign reference to the root of the XML
+            mainView = findViewById(R.id.main);
+            apiCall = new httpHandler(this);
+
+            //Assign the Spinner
+            loadingSpinner = findViewById(R.id.loadingOverlay);
 
         //Assign the INPUT XML references
             firstNameBox = findViewById(R.id.firstNameInput);
@@ -298,6 +310,9 @@ public class RegisterActivity extends AppCompatActivity {
 
 //4) Funcction for making HTTP request to the server  method to make API call
         public void registerAPIcaller(String firstNameInput, String lastNameInput, String emailInput, String passInput, String typeInput){
+        //show spinning wheel
+                UIhandler.showSpinner(loadingSpinner);
+
         //1) Initialize the apiHandler and JSON
                 httpHandler apiCall = new httpHandler(this);
 
@@ -320,11 +335,15 @@ public class RegisterActivity extends AppCompatActivity {
                 apiCall.makeServerCall("register.php", "POST", userInfo, new httpHandler.ApiResponseHandler() {
                             @Override
                             public void onSuccess(JSONObject response) {
+                            //Hide spinner
+                                    UIhandler.hideSpinner(loadingSpinner);
         //4) Move User to the home page on successfull login
                                     moveActivities(response);
                             }
                             @Override
                             public void onError(int errorCode, String error) {
+                            //hide spinner
+                                    UIhandler.hideSpinner(loadingSpinner);
                             //1) clear out errors initially
                                     emailMessBox.setText("");
                                     finalMessageBox.setText("");
@@ -333,10 +352,7 @@ public class RegisterActivity extends AppCompatActivity {
                                     if (errorCode == 409){
                                         emailMessBox.setText("Email Already In Use");
                                     } else{
-                                        //on all other errors print to the system
-                                        finalMessageBox.setText("Error Creating Account");
-                                        System.out.println("=============ERROR - RegisterActivity =================");
-                                        System.out.println("API ERROR: " + error);
+                                        UIhandler.logError("RegisterActivity.Java", "registerAPIcaller", errorCode, error);
                                     }
                             }
                         }

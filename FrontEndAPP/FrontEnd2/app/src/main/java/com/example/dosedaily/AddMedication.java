@@ -42,6 +42,7 @@ import java.util.regex.Pattern;
 import customJava.MedicationIcon;
 import customJava.MedicationIconAdapter;
 import customJava.httpHandler;
+import customJava.UIhandler;
 
 public class AddMedication extends AppCompatActivity {
 /*
@@ -52,6 +53,9 @@ public class AddMedication extends AppCompatActivity {
  */
 
 //1) Initialize variables for containers I need
+        View mainView;
+        httpHandler apiCall;
+        View loadingSpinner;
         Spinner frequencySpinnerWidget;
         LinearLayout doseOneCont;
         LinearLayout doseTwoCont;
@@ -63,7 +67,6 @@ public class AddMedication extends AppCompatActivity {
         TextView errorMessageBOX;
         TextView timeErrorBox;
         TextView dayPickerErrorBox;
-        View loadingSpinner;
         ChipGroup dayPicker;
 
         //All the stuff for the Icon Recycle view
@@ -96,6 +99,10 @@ public class AddMedication extends AppCompatActivity {
                 v.setPadding(systemBars.left, systemBars.top, systemBars.right, systemBars.bottom);
                 return insets;
             });
+
+            //Assign reference to the root of the XML
+            mainView = findViewById(R.id.main);
+            apiCall = new httpHandler(this);
 
             //Get reference to the spinner container
             frequencySpinnerWidget = findViewById(R.id.frequencySpinner);
@@ -281,19 +288,15 @@ public class AddMedication extends AppCompatActivity {
                 }
 
                 //Set the loading bar to visible at first
-                loadingSpinner.setVisibility(View.VISIBLE);
+                UIhandler.showSpinner(loadingSpinner);
 
         //6) Make the HTTP request with the data and handle the return
-                httpHandler apiCall = new httpHandler(this);
                 apiCall.makeServerCall("addMedication.php", "POST",medicationJSON, new httpHandler.ApiResponseHandler() {
         //7)Handle Success
                             @Override
                             public void onSuccess(JSONObject response) {
                             //1) make the spinning wheel dissapear
-                                    loadingSpinner.setVisibility(View.GONE);
-
-                                    System.out.println("=============SUCCESS - AddMedication =================");
-                                    System.out.println("SUCCESS RESPONSE: " + response);
+                                    UIhandler.hideSpinner(loadingSpinner);
 
                             //2) creates new diolauge box
                                     AlertDialog.Builder builder = new AlertDialog.Builder(AddMedication.this);
@@ -320,26 +323,19 @@ public class AddMedication extends AppCompatActivity {
                             }
                             @Override
                             public void onError(int errorCode, String error) {
+                            //Check if the error is 401
+                                    if (errorCode == 401){
+                                    //Calls UIhandler to log them out and send them back to homescreen
+                                            UIhandler.sessionExpired(AddMedication.this, apiCall );
+                                            return;
+                                    }
                             //1) make the spinning wheel dissapear
-                                    loadingSpinner.setVisibility(View.GONE);
+                                    UIhandler.hideSpinner(loadingSpinner);
 
-                                    System.out.println("=============Error - AddMedication =================");
-                                    System.out.println("ERROR CODE: " + errorCode);
-                                    System.out.println("ERROR RESPONSE: " + error);
-
+                                    //log error using the class
+                                    UIhandler.logError("AddMedication.java", "submitMedication()",errorCode, error);
                             //2) Create the SnackBar error messege
-                                    Snackbar snackbar = Snackbar.make(
-                                            findViewById(R.id.main),
-                                            "Error adding Medication\nPlease Try Again Later",
-                                            Snackbar.LENGTH_LONG
-                                    );
-
-                                    //Style the snackbar
-                                    snackbar.setBackgroundTint(Color.parseColor("#db331d"));
-                                    snackbar.setTextColor(Color.WHITE);
-
-                                    //Call the snackbar
-                                    snackbar.show();
+                                    UIhandler.showError(mainView, "Error Adding Medication\nPlease try Again Later.");
                             }
 
                         }
@@ -416,6 +412,7 @@ public class AddMedication extends AppCompatActivity {
 
             timePicker.show(getSupportFragmentManager(), "TIME_PICKER");
         }
+
 //3) Function for converting from Military time to Human Readable time
         public String formatTime(int hourOfDay, int minute) {
 
