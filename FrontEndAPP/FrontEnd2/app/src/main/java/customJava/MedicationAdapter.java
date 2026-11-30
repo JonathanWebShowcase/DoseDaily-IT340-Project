@@ -1,5 +1,7 @@
 package customJava;
 
+import android.content.Context;
+import android.content.Intent;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
@@ -10,6 +12,7 @@ import androidx.annotation.NonNull;
 import androidx.recyclerview.widget.RecyclerView;
 
 import com.example.dosedaily.R;
+import com.example.dosedaily.medicationDetails;
 
 import java.util.ArrayList;
 
@@ -41,10 +44,15 @@ public class MedicationAdapter extends RecyclerView.Adapter<MedicationAdapter.Me
 //1) This holds all the different medications that we built earlier
         ArrayList<Medication> medicationList;
 
+        Context context;
+
 //2) A constructuer is used to feed in an ArrayList and apply it to the object so we can use it throughout the script
         //  EXAMPLE:    medicationAdapter = new MedicationAdapter(medicationList);
-        public MedicationAdapter(ArrayList<Medication> medicationList) {
-            this.medicationList = medicationList;
+        public MedicationAdapter(Context context, ArrayList<Medication> medicationList) {
+                //This will allow us to grab info from the current activity in order to move them to the next late in onBind
+                this.context = context;
+                //This gives us a reference to the ArrrayList of objects
+                this.medicationList = medicationList;
         }
 
 //3) This is what actually makes a New card BASED on the XML template you gave it earlier
@@ -104,6 +112,27 @@ public class MedicationAdapter extends RecyclerView.Adapter<MedicationAdapter.Me
                 if (iconResource != 0) {
                     holder.medicationIcon.setImageResource(iconResource);
                 }
+
+        //4) Add an onClick event to every one of the cards we make
+                holder.itemView.setOnClickListener(v -> {
+                //1) Define an intent for every one of these cards to move them where they need ot be
+                        Intent detailedView = new Intent(
+                                context,
+                                medicationDetails.class);
+
+                //2) Send relevant information so we can make a GET request in the new page off the item
+                        //passes a key value pair based on the individual medication object we used to make this
+                        detailedView.putExtra("medicationID", medication.getId());
+                        detailedView.putExtra("medicationICON", medication.getIcon());
+                        detailedView.putExtra("medicationNAME", medication.getName());
+                        detailedView.putExtra("medicationTIME", medication.getTime());
+                        detailedView.putExtra("medicationDAY", medication.getDay());
+
+
+                //3) now we actually need to move it but we need to add context in from of it to tell it
+                    //it is moving from the context of the current activity you are in
+                    context.startActivity(detailedView);
+                });
         }
 
 //6) Returns the number of medication records
