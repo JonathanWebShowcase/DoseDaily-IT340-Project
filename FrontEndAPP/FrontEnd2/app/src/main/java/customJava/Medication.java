@@ -24,15 +24,17 @@ public class Medication {
         private int day;
         private String time;
         private int frequency;
+        private String taken;
 
 //2) Constructor function for building out the object based on arguments you feed it
-        public Medication(int id, String name, String icon, int day, String time, int frequency) {
+        public Medication(int id, String name, String icon, int day, String time, int frequency, String taken) {
             this.id = id;
             this.name = name;
             this.icon = icon;
             this.day = day;
             this.time = time;
             this.frequency = frequency;
+            this.taken = taken;
         }
 
 //3) These are our accessors, we use these to get the information associated with each of the objects we made in case we ever need them again
@@ -59,4 +61,6 @@ public class Medication {
         public int getFrequency() {
             return frequency;
         }
+
+        public String getTaken() { return taken;}
 }

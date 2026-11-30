@@ -1,10 +1,12 @@
 package com.example.dosedaily;
 
+import android.content.DialogInterface;
 import android.os.Bundle;
 import android.view.View;
 import android.widget.ImageView;
 import android.widget.TextView;
 
+import androidx.appcompat.app.AlertDialog;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.core.graphics.Insets;
 import androidx.core.view.ViewCompat;
@@ -113,6 +115,68 @@ public class medicationDetails extends AppCompatActivity {
                         }
                 );
 
+        }
+
+//B) User marks medication as complete
+        public void markComplete(View view){
+        //1) Prepare JSON to send
+                JSONObject message = new JSONObject();
+                try {
+                        message.put("medID", medicationID);
+                } catch (JSONException error) {
+                        error.printStackTrace();
+                }
+
+                //show spinner
+                UIhandler.showSpinner(loadingSpinner);
+
+        //2) Make POST request to the server
+                apiCall.makeServerCall("takeMed.php", "POST", message, new httpHandler.ApiResponseHandler() {
+        //3) onSuccess give client a diolauge box to move back to home screen
+                            @Override
+                            public void onSuccess(JSONObject response) {;
+                            //Hide spinner
+                                    UIhandler.hideSpinner(loadingSpinner);
+                            //Show diolauge box prompting user back to home screen
+                                    //creates new diolauge box
+                                    AlertDialog.Builder builder = new AlertDialog.Builder(medicationDetails.this);
+
+                                    //Set text for box
+                                    builder.setTitle("Success!");
+                                    builder.setMessage("Medication Marked Complete.");
+
+                                    //This prevents the user from interacting with the UI while the box is open
+                                    builder.setCancelable(false);
+
+                                    builder.setPositiveButton("OK", new DialogInterface.OnClickListener() {
+                                        @Override
+                                        public void onClick(DialogInterface dialog, int which) {
+                                            //onClick will send the user back to the activity they were at before
+                                            finish();
+                                        }
+                                    });
+
+                                    //Handle Showing the diolauge box
+                                    AlertDialog dialog = builder.create();
+                                    dialog.show();
+                            }
+        //4) onError either move back to home on 401 or display error
+                            @Override
+                            public void onError(int errorCode, String error) {
+                            //1) Hide spinner
+                                    UIhandler.hideSpinner(loadingSpinner);
+                            //2) Check if 401
+                                    if(errorCode == 401){
+                                        UIhandler.sessionExpired(medicationDetails.this, apiCall);
+                                        return;
+                                    }
+                            //3) show error to client if relevant
+                                    UIhandler.showError(mainView, "Error Marking Complete\nPlease Try Again Later");
+                            //4) log error
+                                    UIhandler.logError("medicationDetails.java", "markComplete", errorCode, error);
+                            }
+                        }
+                );
         }
 
 /*

@@ -164,6 +164,8 @@ public class HomePatient extends AppCompatActivity {
         //7) OnError Call function to send user back to the homescreen and clear the local cookies
                             @Override
                             public void onError(int errorCode, String error) {
+                            //Hide the spinner
+                                    UIhandler.hideSpinner(loadingSpinner);
                             //1) check if 401 error
                                     if(errorCode == 401){
                                             UIhandler.sessionExpired(HomePatient.this, apiCall);
@@ -171,7 +173,6 @@ public class HomePatient extends AppCompatActivity {
                                     }
                             //2) Log the error
                                     UIhandler.logError("HomePatient.java", "OnCreate", errorCode, error);
-                                    UIhandler.hideSpinner(loadingSpinner);
                             }
                         }
                 );
@@ -235,8 +236,10 @@ public class HomePatient extends AppCompatActivity {
                                     try {
                                     //1) Grabs all the medication details  from the return JSON
                                             JSONArray medications = response.getJSONArray("medications");
+                                            System.out.println(medications.toString(4));
 
-                                            //Clear before adding new ones
+
+                                        //Clear before adding new ones
                                             medicationList.clear();
                                     //2) Loop through amount of medication you got and create objects of each
                                             for (int i = 0; i < medications.length(); i++) {
@@ -250,7 +253,8 @@ public class HomePatient extends AppCompatActivity {
                                                             medication.getString("icon"),
                                                             medication.getInt("day"),
                                                             medication.getString("time"),
-                                                            medication.getInt("frequency")
+                                                            medication.getInt("frequency"),
+                                                            medication.getString("taken")
                                                     );
 
                                             //3) add the newMedication into the class ArrayList to later feed into the Adapter

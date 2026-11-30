@@ -2,6 +2,7 @@ package customJava;
 
 import android.content.Context;
 import android.content.Intent;
+import android.graphics.Color;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
@@ -13,6 +14,7 @@ import androidx.recyclerview.widget.RecyclerView;
 
 import com.example.dosedaily.R;
 import com.example.dosedaily.medicationDetails;
+import com.google.android.material.card.MaterialCardView;
 
 import java.util.ArrayList;
 
@@ -77,6 +79,9 @@ public class MedicationAdapter extends RecyclerView.Adapter<MedicationAdapter.Me
                 ImageView medicationIcon;
                 TextView medicationName;
                 TextView medicationTiming;
+                MaterialCardView medicationCard;
+                TextView medicationStatus;
+
 
         //Constructor to make classes based on the XML we feed into it
                 public MedicationViewHolder(@NonNull View itemView) {
@@ -85,6 +90,8 @@ public class MedicationAdapter extends RecyclerView.Adapter<MedicationAdapter.Me
                         medicationIcon = itemView.findViewById(R.id.adherenceIcon);
                         medicationName = itemView.findViewById(R.id.medicationName);
                         medicationTiming = itemView.findViewById(R.id.medicationTiming);
+                        medicationCard = itemView.findViewById(R.id.medicationCard);
+                        medicationStatus = itemView.findViewById(R.id.medicationStatus);
                 }
         }
 
@@ -113,7 +120,30 @@ public class MedicationAdapter extends RecyclerView.Adapter<MedicationAdapter.Me
                     holder.medicationIcon.setImageResource(iconResource);
                 }
 
-        //4) Add an onClick event to every one of the cards we make
+        //4) Decide card color based on incoming JSON
+                //looks at the medication object taken value to see if its "1" for taken
+                if (medication.getTaken().equals("1")) {
+                //set the ViewHolder object to the right color
+                        holder.medicationCard.setCardBackgroundColor(
+                                Color.parseColor("#5bb821")
+                        );
+                //set the ViewHolder object text to the right string and text
+                        holder.medicationStatus.setText("TAKEN");
+                        holder.medicationStatus.setTextColor(
+                                Color.parseColor("#ffffff")
+                        );
+                //if it's not default to gray
+                } else {
+                //set the ViewHolder object to the right color
+                        holder.medicationCard.setCardBackgroundColor(
+                                Color.parseColor("#e6e6e6")
+                        );
+                //set the ViewHolder object text to the right string and text
+                        holder.medicationStatus.setText("SCHEDULED");
+                        holder.medicationStatus.setTextColor(Color.DKGRAY);
+                }
+
+        //5) Add an onClick event to every one of the cards we make
                 holder.itemView.setOnClickListener(v -> {
                 //1) Define an intent for every one of these cards to move them where they need ot be
                         Intent detailedView = new Intent(
