@@ -2,6 +2,7 @@ package com.example.dosedaily;
 
 import android.content.Intent;
 import android.os.Bundle;
+import android.util.Log;
 import android.view.View;
 import android.widget.EditText;
 import android.widget.TextView;
@@ -38,6 +39,7 @@ public class HomePatient extends AppCompatActivity {
 //1) Define XML widgets used throught the app
         ChipGroup dayPicker;
         TextView et1;
+        TextView et2;
         //create initial object based on httpHandler class
         httpHandler apiCall = new httpHandler(this);
         //Class variable for holding the medications we get from the server
@@ -64,17 +66,21 @@ public class HomePatient extends AppCompatActivity {
                     v.setPadding(systemBars.left, systemBars.top, systemBars.right, systemBars.bottom);
                     return insets;
                 });
-        //Initialize Recycle View functionality
+        //1) Initialize Recycle View functionality
+                //Make reference to the XML widget
                 medicationRecycler = findViewById(R.id.RecyclerOne);
 
+                //Create the object of MedicationAdapter for turning ArrayList into the cards
                 medicationAdapter = new MedicationAdapter(medicationList);
 
+            //These are important things that the XML widget needs
+                //This one will tell it how to arange its details
                 medicationRecycler.setLayoutManager(new LinearLayoutManager(this));
-
+                //This one will tell it which class to use as its adapter which we made ourselves
                 medicationRecycler.setAdapter(medicationAdapter);
 
-        //1) Add the ChipGroup functionality
-                //assign value to the variable
+        //2) Add the ChipGroup functionality
+                //assign XML value to the variable
                 dayPicker = findViewById(R.id.dayPicker);
 
                 //Set up the total options for what we need
@@ -96,18 +102,50 @@ public class HomePatient extends AppCompatActivity {
                         dayPicker.addView(chip);
                 }
 
-        //2) Listen for day selection changes
+        //3) Listen for day selection changes to update the RecyclerView
+                et2 = findViewById(R.id.DateView1);
+                //here we put an OnClick event for the DayPicker ChipGroup so any click will run this
+                //1) checks if it isnt empty first
                 dayPicker.setOnCheckedStateChangeListener((group, checkedIds) -> {
-                    if (!checkedIds.isEmpty()) {
-                        int selectedID = checkedIds.get(0);
 
-                        Chip selectedChip = group.findViewById(selectedID);
+                                if (!checkedIds.isEmpty()) {
 
-                        int selectedDay = (int) selectedChip.getTag();
+                                    int selectedID = checkedIds.get(0);
+                                    Chip selectedChip = group.findViewById(selectedID);
 
-                        filterMedications(selectedDay);
-                    }
-                });
+                                    int selectedDay = (int) selectedChip.getTag();
+                                    Log.d("DAY_PICKER", "Selected day: " + selectedDay);
+
+                                    switch (selectedDay) {
+                                        case 1:
+                                            et2.setText("Monday");
+                                            break;
+                                        case 2:
+                                            et2.setText("Tuesday");
+                                            break;
+                                        case 3:
+                                            et2.setText("Wednesday");
+                                            break;
+                                        case 4:
+                                            et2.setText("Thursday");
+                                            break;
+                                        case 5:
+                                            et2.setText("Friday");
+                                            break;
+                                        case 6:
+                                            et2.setText("Saturday");
+                                            break;
+                                        case 7:
+                                            et2.setText("Sunday");
+                                            break;
+                                    }
+
+                                    filterMedications(selectedDay);
+
+                                } else {
+                                    et1.setText("");
+                                }
+                            });
 
         //3) Make a GET request to the server to get the data from the client
                 // assign reference to the XML ID
@@ -124,7 +162,7 @@ public class HomePatient extends AppCompatActivity {
                                         String firstname = response.getString("firstname");
 
                                         // Update the TextView
-                                        et1.setText("Welcome :" + firstname);
+                                        et1.setText("Welcome " + firstname);
 
                                     } catch (JSONException error) {
                                         error.printStackTrace();
@@ -206,15 +244,16 @@ public class HomePatient extends AppCompatActivity {
                             public void onSuccess(JSONObject response) {
                             //1) Try catch for trying to build objects with return
                                     try {
-                                    //1) Grabs all the medicationdetails  from the return JSON
+                                        System.out.println("JSON_OUTPUT:\n" + response.toString(4));
+                                    //1) Grabs all the medication details  from the return JSON
                                             JSONArray medications = response.getJSONArray("medications");
 
                                     //2) Loop through amount of medication you got
                                             for (int i = 0; i < medications.length(); i++) {
-                                            //1) Hold one single medication
+                                            //1) Hold one single medication in JSON object
                                                     JSONObject medication = medications.getJSONObject(i);
 
-                                            //3) build object with out custom class based on the above JSON we built
+                                            //2) build object with our custom class based on the above JSON we built with constructor
                                                     Medication newMedication = new Medication(
                                                             medication.getInt("id"),
                                                             medication.getString("name"),
@@ -224,17 +263,58 @@ public class HomePatient extends AppCompatActivity {
                                                             medication.getInt("frequency")
                                                     );
 
-                                            //4) add the newMedication into the class arraylist
+                                            //4) add the newMedication into the class ArrayList to later feed into the Adapter
                                                     medicationList.add(newMedication);
-                                        }
+                                            }
 
-                                    //3) get recycle view to change the data
-                                            filterMedications(1);
+                                    //3) Check the date we recieve from the server
+                                            int datePHP = response.getInt("date");
+
+                                            //Decide what the text on the front should be
+                                            switch (datePHP) {
+                                                case 1:
+                                                    et2.setText("Monday");
+                                                    break;
+                                                case 2:
+                                                    et2.setText("Tuesday");
+                                                    break;
+                                                case 3:
+                                                    et2.setText("Wednesday");
+                                                    break;
+                                                case 4:
+                                                    et2.setText("Thursday");
+                                                    break;
+                                                case 5:
+                                                    et2.setText("Friday");
+                                                    break;
+                                                case 6:
+                                                    et2.setText("Saturday");
+                                                    break;
+                                                case 7:
+                                                    et2.setText("Sunday");
+                                                    break;
+                                            }
+
+                                            //Find and select the Chip matching today's date
+                                            for (int i = 0; i < dayPicker.getChildCount(); i++) {
+
+                                                Chip chip = (Chip) dayPicker.getChildAt(i);
+
+                                                int chipDay = (int) chip.getTag();
+
+                                                if (chipDay == datePHP) {
+                                                    dayPicker.check(chip.getId());
+                                                    break;
+                                                }
+                                            }
+                                    //4) Show the current days medication
+                                                filterMedications(datePHP);
+
                                     } catch (JSONException error) {
-                                        error.printStackTrace();
+                                            error.printStackTrace();
                                     }
                             }
-                            //5) OnError Call function to send user back to the homescreen and clear the local cookies
+        //3) handle Error
                             @Override
                             public void onError(int errorCode, String error) {
                                 System.out.println("=============ERROR - HomePatient  getMedications =================");
@@ -248,17 +328,19 @@ public class HomePatient extends AppCompatActivity {
 
 //3) Function for generating the card view onSuccessfull return of medications
             public void filterMedications(int selectedDay) {
+            //1) make new temporary array to hold all the medication for that specific day
+                    ArrayList<Medication> dailyMedications = new ArrayList<>();
 
-                ArrayList<Medication> dailyMedications = new ArrayList<>();
-
-                for (Medication medication : medicationList) {
-
-                    if (medication.getDay() == selectedDay) {
-
-                        dailyMedications.add(medication);
+            //2) loop through all the medication inside of the ArrayList that holds all the individual medication Objects
+                    for (Medication medication : medicationList) {
+            //3) Check if the return for the getDay() gives us the same as the day we selected
+                    //If the medication is Day 3 for wednesday and we want to look at wednesday this will be true
+                        if (medication.getDay() == selectedDay) {
+            //4) Add every medication it finds in the ArrayList that corresponds to that day inside of this new ArrayList
+                            dailyMedications.add(medication);
+                        }
                     }
-                }
-
-                medicationAdapter.updateMedications(dailyMedications);
+            //5) Call the method of the medicationAdapter object we made above and feed it the new ArrayList to repopulate the RecycleView
+                    medicationAdapter.updateMedications(dailyMedications);
             }
 }
