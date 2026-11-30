@@ -20,10 +20,19 @@
         $userID = $_SESSION['userID'];
 
         // Retrieve the user's medications
-        $sql = "SELECT id, name, icon, day, time, frequency
+        $sql = "SELECT
+            medication.id,
+            medication.name,
+            medication.icon,
+            medication.day,
+            medication.time,
+            medication.frequency,
+            doseTracker.taken
                 FROM medication
-                WHERE userID = :userID
-                ORDER BY id, day, time";
+                JOIN doseTracker
+                ON medication.id = doseTracker.medID
+                WHERE medication.userID = :userID
+                ORDER BY medication.id, medication.day, medication.time";
 
         $stmt = $pdo->prepare($sql);
         $stmt->bindParam(":userID", $userID, PDO::PARAM_INT);
