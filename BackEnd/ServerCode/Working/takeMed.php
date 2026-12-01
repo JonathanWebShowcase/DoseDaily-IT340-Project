@@ -71,9 +71,7 @@ session_start();
     //1) set up SQL for updating the table
         $sql = "UPDATE doseTracker
                 SET taken = 1
-                WHERE medID = :medID
-                AND userID = :userID
-                AND taken = 0";
+                WHERE medID = :medID AND userID = :userID AND taken = 0";
     
     //2) PHP PDO prepares the statement
         $stmt = $pdo->prepare($sql);
