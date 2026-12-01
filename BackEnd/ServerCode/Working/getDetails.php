@@ -8,34 +8,22 @@
 ============================================================================================================
 */
 
-    //Tells PHP this will be a script expecting JSON instead of the default HTML
-    header("content-Type: application/json");
+//Tells PHP this will be a script expecting JSON instead of the default HTML
+header("content-Type: application/json");
 
-    //require the database connection
-    require_once "/var/www/private/connection.php";
+//require the database connection
+require_once "/var/www/private/connection.php";
 
-    //Grab the raw data from the request body
-    $rawInput = file_get_contents('php://input');
+//Grab the raw data from the request body
+$rawInput = file_get_contents('php://input');
 
-    //initiate the session from php side
-    session_start();
-
-    //if not POST send back error
-    if($_SERVER["REQUEST_METHOD"] !== "GET") {
-            //405 says you made the connectiopn but you are using the wrong HTTP method
-            sendErrorResponse(405, false, "incorrect Request Type");
-    }
-
-    //Send error if no session exists 
-    if(!isset($_SESSION["logged_in"])){
-            //set proper response code for unauthorized user
-            sendErrorResponse(401, false, "No User Found With This Session");
-        }
+//initiate the session from php side
+session_start();
 
 /*
 ============================================================================================================
         
-            PROCCESSING SECTION
+        PROCCESSING SECTION
 
 - "mainframe" handles the core logic of the script
 - will call all the designated functions at the bottom to support the core logic
@@ -43,45 +31,58 @@
 ============================================================================================================
 */
 
+//1) check if the request type is GET
+        if($_SERVER["REQUEST_METHOD"] !== "GET") {
+                //405 says you made the connectiopn but you are using the wrong HTTP method
+                sendErrorResponse(405, false, "incorrect Request Type");
+        }
 
-//1) Assign Values to Variables we will be using 
+//2) Send error if no session exists 
+        if(!isset($_SESSION["logged_in"])){
+                //set proper response code for unauthorized user
+                sendErrorResponse(401, false, "No User Found With This Session");
+        }
+
+//3) Assign Values to Variables we will be using 
+        //remmber GET is send via URL parameters
         $medID = (int) $_GET['medID'];
         $userID = $_SESSION['userID'];
 
-//3) 
+//4) Try catch to look for matching data from the DB
         try {
-            //SQL to grab everything from the medication row where ID is found AND the userID matches 
-            $sql = "SELECT *
-                    FROM medication
-                    WHERE id = :medID AND userID = :userID";
-            
-            //prepare the SQL
-            $stmt = $pdo->prepare($sql);
+        //1) write SQL to grab everything from the medication row 
+        //where ID is found AND the userID matches 
+                $sql = "SELECT *
+                        FROM medication
+                        WHERE id = :medID AND userID = :userID";
+                
+        //2) prepare the SQL before binding arguments 
+                $stmt = $pdo->prepare($sql);
 
-            //Prepare arguments to be fed 
-            $stmt->execute([
-                ':medID' => $medID,
-                ':userID' => $userID
-            ]);
+        //3) Bind arguments to feed into request
+                $stmt->execute([
+                        ':medID' => $medID,
+                        ':userID' => $userID
+                ]);
 
-            //Actually make the request 
-            $medication = $stmt->fetch(PDO::FETCH_ASSOC);
+        //4) Actually make the request 
+                $medication = $stmt->fetch(PDO::FETCH_ASSOC);
 
-            //check for error from DB if $medication is empty
-            if (!$medication) {
-                sendErrorResponse(421, false, "Medication not found");
-            }
+        //5) check for error from DB if $medication is empty
+                if (!$medication) {
+                        sendErrorResponse(412, false, "Medication not found");
+                }
 
-            //Return medication information
-            echo json_encode([
-                "status" => true,
-                "medication" => $medication
-            ]);
-
-            exit;
+        //6) Return medication information and exit script
+                http_response_code(200);
+                echo json_encode([
+                        "status" => true,
+                        "medication" => $medication
+                ]);
+                exit;
 
         } catch (PDOException $e) {
-            sendErrorResponse(480, false, "Try Catch Failed ");
+                sendErrorResponse(480, false, "Try Catch Failed ");
         }
 
 

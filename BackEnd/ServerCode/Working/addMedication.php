@@ -26,12 +26,6 @@ require_once "/var/www/private/cookieManager.php";
 //initiate the session from php side
 session_start();
 
-//if not POST send back error
-if ($_SERVER["REQUEST_METHOD"] !== "POST") {
-	//405 says you made the connection but you are using the wrong HTTP method
-	sendErrorResponse(405, false, "incorrect Request Type");
-}
-
 /*
 ============================================================================================================
         
@@ -53,77 +47,100 @@ EXPECTED INPUT
 ============================================================================================================
 */
 
-//1) Validate that the session does exist 
-if (!isset($_SESSION["logged_in"])) {
-	sendErrorResponse(401, false, "Invalid Session");
-}
+//1) if not POST send back error
+        if ($_SERVER["REQUEST_METHOD"] !== "POST") {
+                //405 says you made the connection but you are using the wrong HTTP method
+                sendErrorResponse(405, false, "incorrect Request Type");
+        }
 
-//2) Validate JSON
-try {
-	//Check if something is wrong
-	$data = json_decode($rawInput, true, 512, JSON_THROW_ON_ERROR);
+//2) Validate that the session does exist 
+        if (!isset($_SESSION["logged_in"])) {
+                sendErrorResponse(401, false, "Invalid Session");
+        }
 
-	//assign variables off of the JSON
-	$name = $data["name"];
-	$frequency = $data["frequency"];
-	$times = $data["times"];
-	$days = $data["days"];
-	$icon = $data["icon"];
+//3) Validate JSON
+        try {
+        //1) Check if something is wrong
+                $data = json_decode($rawInput, true, 512, JSON_THROW_ON_ERROR);
 
-	//Create usable JSON for the rest of the functions
-	$validUserJSON = [
-		"name" => $name,
-		"frequency" => $frequency,
-		"times" => $times,
-		"days" => $days,
-		"icon" => $icon
-	];
-} catch (JsonException $error) {
-	//on an error send back response to client with error
-	sendErrorResponse(415, false, $error);
-}
+        //2) assign variables off of the JSON
+                $name = $data["name"];
+                $frequency = $data["frequency"];
+                $times = $data["times"];
+                $days = $data["days"];
+                $icon = $data["icon"];
 
-//3) Validate Data
-if (validateData($validUserJSON) == false) {
-	sendErrorResponse(422, false, "Invalid Data Sent");
-}
+        //3) Create usable JSON for the rest of the functions
+                $validUserJSON = [
+                    "name" => $name,
+                    "frequency" => $frequency,
+                    "times" => $times,
+                    "days" => $days,
+                    "icon" => $icon
+                ];
+        } catch (JsonException $error) {
+                //on an error send back response to client with error
+                sendErrorResponse(415, false, $error);
+        }
 
-//4) Loop Through frequency and add a medicationfor each 
-try {
-	// Start transaction
-	$pdo->beginTransaction();
+//4) Validate Data using validateData()
+        if (validateData($validUserJSON) == false) {
+                sendErrorResponse(422, false, "Invalid Data Sent");
+        }
 
-	foreach ($validUserJSON["days"] as $day) {
+//5) Loop Through frequency and add a medication for each 
+    /* 
+    --------------------------PDO TRANSACTION NOTES -----------------------------
+    
+            - A PDO method we can use to do a bundle or requests and if ANY of them fail
+                this will throw an error. 
+            - If it fails with any errors we can use rollBack() to undo the changes we made 
+            - If it succedes with no errors it will commit the changes to the DB 
+    -----------------------------------------------------------------------------
+    */
 
-		foreach ($validUserJSON["times"] as $time) {
+        try {
+        //1) tell PDO to begin the transaction
+                $pdo->beginTransaction();
 
-			if (!insertMedication($pdo, $validUserJSON, $day, $time)) {
-				throw new Exception("Medication insertion failed");
-			}
-		}
-	}
+        //2)Nested Loop - loop through the sent JSON for every day of the week to add medication
 
-	// All insertions succeeded
-	$pdo->commit();
+                foreach ($validUserJSON["days"] as $day) {
 
-	//5) Send back proper response 
-	serverReturn();
-} catch (Throwable $error) {
+        //3) Nested Loop - on every day of the week go through every dose recorded
+                    foreach ($validUserJSON["times"] as $time) {
 
-	// Log the actual error
-	error_log("Medication Insert Error: " . $error->getMessage());
+        //4) check if insert Medication failed using insertMedication()
+                        if (!insertMedication($pdo, $validUserJSON, $day, $time)) {
+                        //Set error messege for the try catch to record to log
+                            throw new Exception("Medication insertion failed");
+                        }
+                    }
+                }
 
-	// Log where the error occurred
-	error_log("File: " . $error->getFile());
-	error_log("Line: " . $error->getLine());
+        //5) If All insertions success commit them all to the DB 
+                $pdo->commit();
 
-	// Undo database changes
-	if ($pdo->inTransaction()) {
-		$pdo->rollBack();
-	}
+        //6) Send back good response to the server 
+                serverReturn();
+        } 
+        
+//6) Handle Transaction error
+        catch (Throwable $error) {
+        //1) Log the actual error
+            error_log("Medication Insert Error: " . $error->getMessage());
 
-	sendErrorResponse(500, false, "Unable to save medication");
-}
+        //2) Log where the error occurred
+            error_log("File: " . $error->getFile());
+            error_log("Line: " . $error->getLine());
+
+        //3) Undo database changes
+            if ($pdo->inTransaction()) {
+                $pdo->rollBack();
+            }
+        //4) send the client an error response 
+            sendErrorResponse(500, false, "Unable to save medication");
+        }
 
 /*
 ============================================================================================================
@@ -133,21 +150,21 @@ try {
 ============================================================================================================
 */
 //function for sending back error data based on response code 
-function sendErrorResponse($statusCode, $status, $data){
+    function sendErrorResponse($statusCode, $status, $data){
     //1) set the HTTP code
-        http_response_code($statusCode);
+            http_response_code($statusCode);
     //2) set the return message
-        $responseJSON = [
-            "status" => $status,
-            "message" => $data
-        ];
+            $responseJSON = [
+                "status" => $status,
+                "message" => $data
+            ];
     //3) send back the response and exit the server
-        echo json_encode($responseJSON);
-        exit;
+            echo json_encode($responseJSON);
+            exit;
     }
 
 //function for validating data send to the servers
-function validateData($validUserJSON){
+    function validateData($validUserJSON){
     //1) Validate that the name is acceptable
         if (
         //check if empty
@@ -240,66 +257,77 @@ function validateData($validUserJSON){
         return true;
 }
 
-//function to add medication and its dose tracker record
-function insertMedication($pdo, $JSON, $day, $time)
-{
+//function to add medication and its dose tracker record within nested loop
+    function insertMedication($pdo, $JSON, $day, $time){
 
-	//1) Insert medication
-	$sql = "INSERT INTO medication
-                    (userID, name, frequency, day, `time`, icon)
-                    VALUES (:userID, :name, :frequency, :day, :time, :icon)";
 
-	$stmt = $pdo->prepare($sql);
+//------FIRST INSERT INTO MEDICATIONS ------
 
-	$result = $stmt->execute([
-		':userID'    => $_SESSION["userID"],
-		':name'      => $JSON["name"],
-		':frequency' => $JSON["frequency"],
-		':day'       => $day,
-		':time'      => $time,
-		':icon'      => $JSON["icon"]
-	]);
 
-	//2) Check that medication was inserted
-	if (!$result) {
-		return false;
-	}
+    //1) Prepare SQL for inserting medication
+            $sql = "INSERT INTO medication
+                (userID, name, frequency, day, `time`, icon)
+                VALUES (:userID, :name, :frequency, :day, :time, :icon)";
 
-	//3) Retrieve the newly generated medication ID
-	$medID = $pdo->lastInsertId();
+    //2) Prepare the statment with PDO 
+            $stmt = $pdo->prepare($sql);
 
-	//4) Insert corresponding dose tracker record
-	$sql = "INSERT INTO doseTracker
-                    (userID, medID, `time`, taken, notification)
-                    VALUES (:userID, :medID, :time, :taken, :notification)";
+    //3) Bind Arguments to the prepared SQL
+            $result = $stmt->execute([
+                ':userID'    => $_SESSION["userID"],
+                ':name'      => $JSON["name"],
+                ':frequency' => $JSON["frequency"],
+                ':day'       => $day,
+                ':time'      => $time,
+                ':icon'      => $JSON["icon"]
+            ]);
 
-	$stmt = $pdo->prepare($sql);
+    //4) Check and see if there was an error inserting the medication
+            if (!$result) {
+                return false;
+            }
 
-	$result = $stmt->execute([
-		':userID'       => $_SESSION["userID"],
-		':medID'        => $medID,
-		':time'         => $time,
-		':taken'        => 0,
-		':notification' => 0
-	]);
 
-	//5) Return result
-	return $result;
+//------SECOND INSERT INTO doseTracker ------
+
+
+    //1) Retrieve the newly generated medication row ID
+            $medID = $pdo->lastInsertId();
+
+    //2) Write SQL for inserting previous medication into doseTracker
+            $sql = "INSERT INTO doseTracker
+                (userID, medID, `time`, taken, notification)
+                VALUES (:userID, :medID, :time, :taken, :notification)";
+
+    //3) Prepare SQL before binding arguments
+            $stmt = $pdo->prepare($sql);
+
+    //4) Bind arguments to the doseTable
+            $result = $stmt->execute([
+                ':userID'       => $_SESSION["userID"],
+                ':medID'        => $medID,
+                ':time'         => $time,
+                //These two will default to this until changed by other features of the app
+                ':taken'        => 0,
+                ':notification' => 0
+            ]);
+
+    //6) Return result
+            return $result;
 }
 
 //Function to send working response 
-function serverReturn()
-{
-	//establish proper http code
-	http_response_code(200);
+    function serverReturn(){
+    //1) establish proper http code
+            http_response_code(200);
 
-	//build out template for proper response
-	$goodResponse = [
-		"status" => true,
-		"message" => "no errors",
-	];
+    //2) build out template for proper response
+            $goodResponse = [
+                "status" => true,
+                "message" => "no errors",
+            ];
 
-	//send out data and exit
-	echo json_encode($goodResponse);
-	exit;
+    //3) send out data and exit
+            echo json_encode($goodResponse);
+            exit;
 }

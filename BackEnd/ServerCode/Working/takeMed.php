@@ -1,6 +1,5 @@
 
 <?php
-
 /*
 ============================================================================================================
         HEADER SECTION
@@ -25,12 +24,6 @@ $rawInput = file_get_contents('php://input');
 //initiate the session from php side
 session_start();
 
-//if not POST send back error
-if($_SERVER["REQUEST_METHOD"] !== "POST") {
-        //405 says you made the connectiopn but you are using the wrong HTTP method
-        sendErrorResponse(405, false, "incorrect Request Type");
-}
-
 /*
 ============================================================================================================
         
@@ -41,29 +34,33 @@ if($_SERVER["REQUEST_METHOD"] !== "POST") {
 
 ============================================================================================================
 */
-//1) Check if the session is valid 
+//1) Check if the request type is valid 
+    if($_SERVER["REQUEST_METHOD"] !== "POST") {
+            //405 says you made the connectiopn but you are using the wrong HTTP method
+            sendErrorResponse(405, false, "incorrect Request Type");
+    }
+//2) Check if the session is valid 
     if(!isset($_SESSION["userID"])) {
         sendErrorResponse(401, false, "Invalid Session");
     }
 
-//2) Check if the JSON is valid 
+//3) Check if the JSON is valid 
 
-     //turn the data into a PHP array
+    //turn the data into a PHP array
     try{
-            //Check if something is wrong
+    //1) decode JSON and check if error
             $data = json_decode($rawInput, true, 512, JSON_THROW_ON_ERROR);
 
-            //assign variables off of the JSON
-            $medID = $data["medID"];
-
-            
+    //2) assign variables off of the JSON
+            $medID = $data["medID"];   
 
     } catch (JsonException $error){
-            //on an error send back response to client with error
+    //3) on an error send back response to client with error
             sendErrorResponse(415, false, $error);
     }
 
 //3) Validate medicationID
+    //check if INT, and check if its within valid range 
     if(!is_int($medID) || $medID < 1) {
         sendErrorResponse(422, false, "Invalid Medication ID");
     }   

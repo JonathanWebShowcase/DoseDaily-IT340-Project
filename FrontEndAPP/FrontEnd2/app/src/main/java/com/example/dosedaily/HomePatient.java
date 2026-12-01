@@ -230,7 +230,7 @@ public class HomePatient extends AppCompatActivity {
         //2) OnSuccess
                             @Override
                             public void onSuccess(JSONObject response) {
-                            //hide the spinning wheel
+                            //hide
                                     UIhandler.hideSpinner(loadingSpinner);
                             //1) Try catch for trying to build objects with return
                                     try {
