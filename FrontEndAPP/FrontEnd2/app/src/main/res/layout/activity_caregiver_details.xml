@@ -1,31 +1,187 @@
 <?xml version="1.0" encoding="utf-8"?>
-<androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android"
+<ScrollView
+    xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
-    android:id="@+id/main"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    tools:context=".caregiverDetails">
+    android:fillViewport="true">
 
-    <TextView
-        android:id="@+id/textView3"
+    <androidx.constraintlayout.widget.ConstraintLayout
+        android:id="@+id/main"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        tools:context=".HomePatient">
 
-        android:layout_width="375dp"
-        android:layout_height="42dp"
 
-        android:elevation="8dp"
-        android:fontFamily="@font/nunitosansreal"
-        android:gravity="center"
-        android:text="CAREGIVER DETAILS"
-        android:textColor="#000000"
+        <!-- Navigation Bar
+             This is where all the customer options will live-->
 
-        android:textFontWeight="450"
-        android:textSize="25sp"
-        app:cornerRadius="20dp"
-        app:layout_constraintBottom_toBottomOf="parent"
-        app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintHorizontal_bias="0.444"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toTopOf="parent" />
 
-</androidx.constraintlayout.widget.ConstraintLayout>
+        <LinearLayout
+            android:id="@+id/linearLayout"
+            android:layout_width="match_parent"
+            android:layout_height="79dp"
+            android:background="#ffb433"
+            android:gravity="center_vertical"
+            android:orientation="horizontal"
+            app:layout_constraintBottom_toBottomOf="parent"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintHorizontal_bias="0.0"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintTop_toTopOf="parent"
+            app:layout_constraintVertical_bias="0.0">
+
+            <ImageView
+                android:id="@+id/iconHolder"
+                android:layout_width="70dp"
+                android:layout_height="70dp"
+                android:layout_marginStart="10dp"
+
+                android:scaleType="centerCrop"
+                android:src="@drawable/logotemp" />
+
+            <TextView
+                android:layout_width="155dp"
+                android:layout_height="49dp"
+                android:layout_gravity="bottom"
+
+                android:layout_marginStart="5dp"
+                android:fontFamily="@font/nunitosansreal"
+                android:gravity="bottom|left"
+                android:text="Dose Daily"
+                android:textColor="#000000"
+
+                android:textFontWeight="450"
+                android:textSize="25sp" />
+
+            <!-- We use a space widget to force space between two widgtets in a linear layout -->
+
+            <Space
+                android:layout_width="0dp"
+                android:layout_height="0dp"
+                android:layout_weight="1" />
+
+            <!-- Image buttons are specifically designed for buttons that only need images -->
+        </LinearLayout>
+
+
+        <ImageView
+            android:id="@+id/medicationImage"
+            android:layout_width="130dp"
+            android:layout_height="130dp"
+            android:layout_marginTop="52dp"
+            android:contentDescription="Medication image"
+            android:scaleType="centerCrop"
+            android:src="@drawable/logotemp"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintTop_toBottomOf="@+id/linearLayout" />
+
+
+        <com.google.android.material.card.MaterialCardView
+            android:id="@+id/materialCardView"
+            android:layout_width="316dp"
+            android:layout_height="45dp"
+            android:layout_marginTop="40dp"
+            app:cardBackgroundColor="#FFFFFF"
+            app:cardCornerRadius="20dp"
+            app:cardElevation="6dp"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintTop_toBottomOf="@+id/medicationImage">
+
+            <TextView
+                android:id="@+id/medicationName"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:gravity="center"
+                android:text="Medication Name"
+                android:textColor="#000000"
+                android:textSize="16sp" />
+
+        </com.google.android.material.card.MaterialCardView>
+
+
+        <com.google.android.material.card.MaterialCardView
+            android:id="@+id/materialCardView2"
+            android:layout_width="323dp"
+            android:layout_height="45dp"
+            android:layout_marginTop="14dp"
+            app:cardBackgroundColor="#FFFFFF"
+            app:cardCornerRadius="20dp"
+            app:cardElevation="6dp"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintTop_toBottomOf="@id/materialCardView">
+
+            <TextView
+                android:id="@+id/medicationTime"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:gravity="center"
+                android:text="Thursday - xxxx"
+                android:textColor="#000000"
+                android:textSize="16sp" />
+
+        </com.google.android.material.card.MaterialCardView>
+
+        <Button
+            android:id="@+id/AddMedButton"
+            android:layout_width="363dp"
+
+            android:layout_height="62dp"
+            android:layout_marginTop="232dp"
+
+            android:backgroundTint="#7bc9bf"
+            android:drawableLeft="@drawable/notifications"
+            android:elevation="8dp"
+
+            android:fontFamily="@font/nunitosansreal"
+
+            android:onClick="moveToAddMed"
+            android:stateListAnimator="@null"
+            android:text="Notify Patient"
+            android:textColor="#000000"
+            android:textFontWeight="450"
+
+
+            android:textSize="18sp"
+            app:cornerRadius="12dp"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintTop_toBottomOf="@+id/materialCardView2" />
+
+        <FrameLayout
+            android:id="@+id/loadingOverlay"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:background="#80000000"
+            android:clickable="true"
+            android:focusable="true"
+            android:elevation="12dp"
+            android:visibility="gone">
+
+            <!-- Centered white box -->
+            <androidx.cardview.widget.CardView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_gravity="center"
+                app:cardBackgroundColor="@android:color/white"
+                app:cardCornerRadius="12dp"
+                app:cardElevation="6dp">
+
+                <ProgressBar
+                    android:id="@+id/loadingSpinner"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_margin="80dp" />
+
+            </androidx.cardview.widget.CardView>
+
+        </FrameLayout>
+
+
+    </androidx.constraintlayout.widget.ConstraintLayout>
+
+</ScrollView>

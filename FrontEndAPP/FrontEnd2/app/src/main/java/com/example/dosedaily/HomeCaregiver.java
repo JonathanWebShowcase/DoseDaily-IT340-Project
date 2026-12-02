@@ -258,7 +258,6 @@ public class HomeCaregiver extends AppCompatActivity {
                                 try {
                                 //1) Grabs all the medication details  from the return JSON
                                         JSONArray medications = response.getJSONArray("medications");
-                                        System.out.println(medications.toString(4));
 
                                         //Clear before adding new ones
                                         medicationList.clear();

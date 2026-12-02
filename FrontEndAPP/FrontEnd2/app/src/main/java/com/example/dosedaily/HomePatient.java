@@ -236,10 +236,8 @@ public class HomePatient extends AppCompatActivity {
                                     try {
                                     //1) Grabs all the medication details  from the return JSON
                                             JSONArray medications = response.getJSONArray("medications");
-                                            System.out.println(medications.toString(4));
 
-
-                                        //Clear before adding new ones
+                                            //Clear before adding new ones
                                             medicationList.clear();
                                     //2) Loop through amount of medication you got and create objects of each
                                             for (int i = 0; i < medications.length(); i++) {

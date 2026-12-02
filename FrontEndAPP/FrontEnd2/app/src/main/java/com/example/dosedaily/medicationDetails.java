@@ -111,6 +111,10 @@ public class medicationDetails extends AppCompatActivity {
                                             UIhandler.sessionExpired(medicationDetails.this, apiCall);
                                             return;
                                     }
+                            //2) Log error the system
+                                    UIhandler.logError("medicationDetails.java", "OnCreate()", errorCode, error);
+                            //3) Show error to the client
+                                    UIhandler.showError(mainView, "Error retrieving Medication");
                             }
                         }
                 );
