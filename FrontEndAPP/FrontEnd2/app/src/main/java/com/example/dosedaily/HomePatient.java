@@ -153,7 +153,7 @@ public class HomePatient extends AppCompatActivity {
                                         String firstname = response.getString("firstname");
 
                                         // Update the TextView
-                                        et1.setText("Welcome " + firstname);
+                                        et1.setText("Welcome Patient\n" + firstname);
 
                                     } catch (JSONException error) {
                                         error.printStackTrace();

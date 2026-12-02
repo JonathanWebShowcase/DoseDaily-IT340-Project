@@ -146,7 +146,7 @@ public class HomeCaregiver extends AppCompatActivity {
                                     String firstname = response.getString("firstname");
 
                                     // Update the TextView
-                                    et1.setText("Welcome " + firstname);
+                                    et1.setText("Welcome Caregiver\n" + firstname);
 
                                 } catch (JSONException error) {
                                     error.printStackTrace();
@@ -194,6 +194,11 @@ public class HomeCaregiver extends AppCompatActivity {
 
             //2) actually move the thing
             startActivity(moveUserIntent);
+        }
+
+//D - User presses manual refresh button
+        public void refreshMeds(View view){
+                getMedication();
         }
 
 /*

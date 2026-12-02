@@ -22,7 +22,7 @@
             android:id="@+id/linearLayout"
             android:layout_width="match_parent"
             android:layout_height="79dp"
-            android:background="#ffb433"
+            android:background="#7bc9bf"
             android:gravity="center_vertical"
             android:orientation="horizontal"
             app:layout_constraintBottom_toBottomOf="parent"
@@ -131,26 +131,26 @@
             android:layout_width="363dp"
 
             android:layout_height="62dp"
-            android:layout_marginTop="232dp"
 
+            android:layout_marginBottom="16dp"
             android:backgroundTint="#7bc9bf"
             android:drawableLeft="@drawable/notifications"
+
             android:elevation="8dp"
 
             android:fontFamily="@font/nunitosansreal"
-
             android:onClick="moveToAddMed"
             android:stateListAnimator="@null"
             android:text="Notify Patient"
             android:textColor="#000000"
+
+
             android:textFontWeight="450"
-
-
             android:textSize="18sp"
             app:cornerRadius="12dp"
+            app:layout_constraintBottom_toBottomOf="parent"
             app:layout_constraintEnd_toEndOf="parent"
-            app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintTop_toBottomOf="@+id/materialCardView2" />
+            app:layout_constraintStart_toStartOf="parent" />
 
         <FrameLayout
             android:id="@+id/loadingOverlay"

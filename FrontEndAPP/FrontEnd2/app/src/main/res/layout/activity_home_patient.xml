@@ -92,7 +92,7 @@
             android:id="@+id/textView3"
 
             android:layout_width="375dp"
-            android:layout_height="42dp"
+            android:layout_height="wrap_content"
             android:layout_marginTop="40dp"
 
             android:elevation="8dp"

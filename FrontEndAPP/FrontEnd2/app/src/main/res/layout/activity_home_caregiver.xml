@@ -22,7 +22,7 @@
             android:id="@+id/linearLayout"
             android:layout_width="match_parent"
             android:layout_height="79dp"
-            android:background="#ffb433"
+            android:background="#7bc9bf"
             android:gravity="center_vertical"
             android:orientation="horizontal"
             app:layout_constraintBottom_toBottomOf="parent"
@@ -68,7 +68,7 @@
                 android:layout_width="50dp"
                 android:layout_height="50dp"
 
-                android:backgroundTint="#ffb433"
+                android:backgroundTint="#7bc9bf"
 
                 android:onClick="moveToUser"
                 android:src="@drawable/account_circle"
@@ -92,7 +92,7 @@
             android:id="@+id/textView3"
 
             android:layout_width="375dp"
-            android:layout_height="42dp"
+            android:layout_height="wrap_content"
             android:layout_marginTop="40dp"
 
             android:elevation="8dp"
@@ -160,13 +160,41 @@
         <androidx.recyclerview.widget.RecyclerView
             android:id="@+id/RecyclerOne"
             android:layout_width="362dp"
-            android:layout_height="400dp"
+            android:layout_height="360dp"
             android:layout_marginTop="24dp"
             app:layout_constraintEnd_toEndOf="parent"
             app:layout_constraintHorizontal_bias="0.489"
             app:layout_constraintStart_toStartOf="parent"
             app:layout_constraintTop_toBottomOf="@+id/DateView1" />
 
+
+        <Button
+            android:id="@+id/AddMedButton"
+            android:layout_width="363dp"
+
+            android:layout_height="62dp"
+            android:backgroundTint="#7bc9bf"
+
+            android:drawableLeft="@drawable/refresh"
+            android:elevation="8dp"
+            android:fontFamily="@font/nunitosansreal"
+
+            android:onClick="refreshMeds"
+
+            android:stateListAnimator="@null"
+            android:text="Refresh"
+            android:textColor="#000000"
+            android:textFontWeight="450"
+            android:textSize="18sp"
+
+
+            app:cornerRadius="12dp"
+            app:layout_constraintBottom_toBottomOf="parent"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintHorizontal_bias="0.52"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintTop_toBottomOf="@+id/RecyclerOne"
+            app:layout_constraintVertical_bias="0.627" />
 
         <FrameLayout
             android:id="@+id/loadingOverlay"
