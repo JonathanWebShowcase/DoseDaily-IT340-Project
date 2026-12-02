@@ -16,91 +16,109 @@ import java.net.CookieHandler;
 import java.net.CookieManager;
 
 import customJava.httpHandler;
+import customJava.UIhandler;
+
 
 public class userPage extends AppCompatActivity {
+/*
+==============================================================================================
+                            HEADER AREA
+                    - Establish All necessary pieces of the program before process
+==============================================================================================
+ */
 
-    @Override
-    protected void onCreate(Bundle savedInstanceState) {
-        super.onCreate(savedInstanceState);
-        WindowCompat.enableEdgeToEdge(getWindow());
-        setContentView(R.layout.activity_user_page);
-        ViewCompat.setOnApplyWindowInsetsListener(findViewById(R.id.main), (v, insets) -> {
-            Insets systemBars = insets.getInsets(WindowInsetsCompat.Type.systemBars());
-            v.setPadding(systemBars.left, systemBars.top, systemBars.right, systemBars.bottom);
-            return insets;
-        });
+        View loadingSpinner;
+        httpHandler apiCall;
+        View mainView;
 
-        //Assign refernce to the spinning wheel here
-        loadingSpinner = findViewById(R.id.loadingOverlay);
-    }
+/*
+==============================================================================================
+                            EVENT PROCESSING
+        - Handles Major Events of the script and calls helper functions below
+==============================================================================================
+ */
 
-    //Initialize the loading Spinner variable
-    View loadingSpinner;
+//A) OnCreate Event
+        @Override
+        protected void onCreate(Bundle savedInstanceState) {
+        //1) Required XML binding
+                super.onCreate(savedInstanceState);
+                WindowCompat.enableEdgeToEdge(getWindow());
+                setContentView(R.layout.activity_user_page);
+                ViewCompat.setOnApplyWindowInsetsListener(findViewById(R.id.main), (v, insets) -> {
+                    Insets systemBars = insets.getInsets(WindowInsetsCompat.Type.systemBars());
+                    v.setPadding(systemBars.left, systemBars.top, systemBars.right, systemBars.bottom);
+                    return insets;
+                });
 
-//If user tries to link an account to theirs
-    public void moveToLinkAccount(View view){
-        //initiate intent
-        Intent moveToLinkAccountIntent = new Intent(
-                userPage.this,
-                LinkAccount.class
-        );
-        //actually move to activity
-        startActivity(moveToLinkAccountIntent);
-    }
+        //2) Assign refernce to the spinning wheel here
+                loadingSpinner = findViewById(R.id.loadingOverlay);
+                apiCall = new httpHandler(this);
+        }
 
-//IF user tries to log out call this method
-    //method that will initiate the log out process
-    public void logUserOut(View view){
-        //set the spinner to visible
-        loadingSpinner.setVisibility(View.VISIBLE);
 
-        //create an object of the API handler class we made
-        httpHandler apiCall = new httpHandler(this);
+//B) If user tries to link an account to theirs
+        public void moveToLinkAccount(View view){
+        //1) initiate intent
+                Intent moveToLinkAccountIntent = new Intent(
+                        userPage.this,
+                        LinkAccount.class
+                );
+        //2) actually move to activity
+                startActivity(moveToLinkAccountIntent);
+        }
 
-        //make the call
-        apiCall.makeServerCall("logout.php", "GET",null, new httpHandler.ApiResponseHandler() {
-                    // 4) Call the method that moves users based on what kind of account
-                    @Override
-                    public void onSuccess(JSONObject response) {
-                        loadingSpinner.setVisibility(View.GONE);
-                        System.out.println("=============SUCCESS - userPage LogOUT=================");
-                        System.out.println("LOGOUT RESPONSE: " + response);
-                        //clear the cookies from the CookieJar
-                        apiCall.clearCookies();
-                        //Call the method that moves user back to the Home page
-                        cleanLogout();
-                    }
-                    @Override
-                    public void onError(int errorCode, String error) {
-                        loadingSpinner.setVisibility(View.GONE);
-                        System.out.println("=============ERROR - userPage LogOUT=================");
-                        System.out.println("LOGOUT ERROR CODE: " + errorCode);
-                        System.out.println("LOGOUT ERROR MESSAGE: " + error);
-                    }
+//C) user clicks the logout button
+        public void logUserOut(View view){
+        //1) set the spinner to visible
+                UIhandler.showSpinner(loadingSpinner);
 
-                }
-        );
+        //2) make the server request to log out
+                apiCall.makeServerCall("logout.php", "GET",null, new httpHandler.ApiResponseHandler() {
+                            @Override
+                            public void onSuccess(JSONObject response) {
+                            //1) Hide the spinner
+                                    UIhandler.hideSpinner(loadingSpinner);
+                            //2) log user out with cleanLogout()
+                                    cleanLogout();
+                            }
+                            @Override
+                            public void onError(int errorCode, String error) {
+                            //1) Hide the spinner
+                                    UIhandler.hideSpinner(loadingSpinner);
+                            //2) Log the error that occurs to the system
+                                    UIhandler.logError("MainActivity.java", "OnCreate", errorCode, error);
+                            //3) Display Error messege to the client
+                                    UIhandler.showError(mainView, "Error Logging Out");
+                            }
+                        }
+                );
+        }
 
-    }
+/*
+==============================================================================================
+                            FUNCTIONS  USED
+            -   All Helper functions go that aid the events above
+==============================================================================================
+ */
 
-    //method to clear cookies and move users
-    public void cleanLogout(){
-    //clear the cookies on the front end
-        System.out.println("CLEAN LOGOUT: METHOD STARTED");
-    //move user to the entry page
+        //method to clear cookies and move users
+        public void cleanLogout(){
+        //1) initialize the Intent
+                Intent entryIntent = new Intent(
+                        userPage.this,
+                        MainActivity.class);
+        //2) Set up the flags to make the home the new root of the stack
+                entryIntent.setFlags(
+                        Intent.FLAG_ACTIVITY_NEW_TASK |
+                                Intent.FLAG_ACTIVITY_CLEAR_TASK
+                );
 
-        //initialize the Intent
-        Intent entryIntent = new Intent(
-                userPage.this,
-                MainActivity.class);
-        //Set up the flags to make the home the new root of the stack
-        entryIntent.setFlags(
-                Intent.FLAG_ACTIVITY_NEW_TASK |
-                Intent.FLAG_ACTIVITY_CLEAR_TASK
-        );
+        //3) Clear the client cookies
+                apiCall.clearCookies();
 
-        startActivity(entryIntent);
-
-    }
+        //4) Move user to the homepage
+                startActivity(entryIntent);
+        }
 
 }

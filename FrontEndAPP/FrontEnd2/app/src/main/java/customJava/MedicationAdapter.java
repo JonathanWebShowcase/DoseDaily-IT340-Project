@@ -13,6 +13,7 @@ import androidx.annotation.NonNull;
 import androidx.recyclerview.widget.RecyclerView;
 
 import com.example.dosedaily.R;
+import com.example.dosedaily.caregiverDetails;
 import com.example.dosedaily.medicationDetails;
 import com.google.android.material.card.MaterialCardView;
 
@@ -48,13 +49,18 @@ public class MedicationAdapter extends RecyclerView.Adapter<MedicationAdapter.Me
 
         Context context;
 
+        //we need a boolean to decide if the account is a caregiver or not
+        private boolean isCaregiver;
+
 //2) A constructuer is used to feed in an ArrayList and apply it to the object so we can use it throughout the script
         //  EXAMPLE:    medicationAdapter = new MedicationAdapter(medicationList);
-        public MedicationAdapter(Context context, ArrayList<Medication> medicationList) {
+        public MedicationAdapter(Context context, ArrayList<Medication> medicationList, boolean isCaregiver) {
                 //This will allow us to grab info from the current activity in order to move them to the next late in onBind
                 this.context = context;
                 //This gives us a reference to the ArrrayList of objects
                 this.medicationList = medicationList;
+                //decides if the Recycelr view is meant for caregiver or patient for different Intents
+                this.isCaregiver = isCaregiver;
         }
 
 //3) This is what actually makes a New card BASED on the XML template you gave it earlier
@@ -145,23 +151,26 @@ public class MedicationAdapter extends RecyclerView.Adapter<MedicationAdapter.Me
 
         //5) Add an onClick event to every one of the cards we make
                 holder.itemView.setOnClickListener(v -> {
-                //1) Define an intent for every one of these cards to move them where they need ot be
-                        Intent detailedView = new Intent(
-                                context,
-                                medicationDetails.class);
+                //1) Decide what type of account is trying to make the recycle view
+                        //empty intent to populate
+                        Intent intent;
 
-                //2) Send relevant information so we can make a GET request in the new page off the item
-                        //passes a key value pair based on the individual medication object we used to make this
-                        detailedView.putExtra("medicationID", medication.getId());
-                        detailedView.putExtra("medicationICON", medication.getIcon());
-                        detailedView.putExtra("medicationNAME", medication.getName());
-                        detailedView.putExtra("medicationTIME", medication.getTime());
-                        detailedView.putExtra("medicationDAY", medication.getDay());
+                        if(isCaregiver){
+                        //if the account is a caregiver
+                                intent = new Intent(context, caregiverDetails.class);
+                        //place medication ID in the extra
+                                intent.putExtra("medicationID", medication.getId());
+                        }
+                        else{
+                        //else the account is a patient
+                                intent = new Intent(context, medicationDetails.class);
+                        //place medication ID in the extra
+                                intent.putExtra("medicationID", medication.getId());
+                        }
 
-
-                //3) now we actually need to move it but we need to add context in from of it to tell it
+                //2) now we actually need to move it but we need to add context in from of it to tell it
                     //it is moving from the context of the current activity you are in
-                    context.startActivity(detailedView);
+                         context.startActivity(intent);
                 });
         }
 

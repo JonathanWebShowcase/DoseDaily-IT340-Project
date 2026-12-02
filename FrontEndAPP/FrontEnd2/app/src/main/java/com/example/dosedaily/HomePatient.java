@@ -82,7 +82,7 @@ public class HomePatient extends AppCompatActivity {
                 medicationRecycler = findViewById(R.id.RecyclerOne);
 
                 //Create the object of MedicationAdapter for turning ArrayList into the cards
-                medicationAdapter = new MedicationAdapter(this, medicationList);
+                medicationAdapter = new MedicationAdapter(this, medicationList, false);
 
             //These are important things that the XML widget needs
                 //This one will tell it how to arange its details

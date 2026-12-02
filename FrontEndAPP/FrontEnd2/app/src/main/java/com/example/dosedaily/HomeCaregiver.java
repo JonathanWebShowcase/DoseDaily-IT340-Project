@@ -37,6 +37,7 @@ public class HomeCaregiver extends AppCompatActivity {
 
 //1) Define XML widgets used and variables throught the activity
         View mainView;
+        int medicationID;
         httpHandler apiCall;
         View loadingSpinner;
         ChipGroup dayPicker;
@@ -83,7 +84,7 @@ public class HomeCaregiver extends AppCompatActivity {
                 medicationRecycler = findViewById(R.id.RecyclerOne);
 
                 //Create the object of MedicationAdapter for turning ArrayList into the cards
-                medicationAdapter = new MedicationAdapter(this, medicationList);
+                medicationAdapter = new MedicationAdapter(this, medicationList, true);
 
                 //These are important things that the XML widget needs
                 //This one will tell it how to arange its details
@@ -182,6 +183,17 @@ public class HomeCaregiver extends AppCompatActivity {
             }
 
             getMedication();
+        }
+
+//C) - Pressed UserPage
+        public void moveToUser(View view){
+            //1) make an intent to prepare the moving of activities
+            Intent moveUserIntent = new Intent(
+                    HomeCaregiver.this,
+                    caregiverUserPage.class);
+
+            //2) actually move the thing
+            startActivity(moveUserIntent);
         }
 
 /*
