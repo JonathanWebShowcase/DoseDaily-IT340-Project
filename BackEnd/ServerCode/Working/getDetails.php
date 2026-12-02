@@ -47,22 +47,26 @@ session_start();
         //remmber GET is send via URL parameters
         $medID = (int) $_GET['medID'];
         $userID = $_SESSION['userID'];
+        $linkedAccount = $_SESSION['linkedAccount'];
+
 
 //4) Try catch to look for matching data from the DB
         try {
         //1) write SQL to grab everything from the medication row 
-        //where ID is found AND the userID matches 
+        //where ID is found AND the userID OR linkedAccount matches 
                 $sql = "SELECT *
                         FROM medication
-                        WHERE id = :medID AND userID = :userID";
-                
+                        WHERE id = :medID
+                        AND (userID = :userID OR userID = :linkedAccount)";
+                                
         //2) prepare the SQL before binding arguments 
                 $stmt = $pdo->prepare($sql);
 
         //3) Bind arguments to feed into request
                 $stmt->execute([
                         ':medID' => $medID,
-                        ':userID' => $userID
+                        ':userID' => $userID,
+                        ':linkedAccount' => $linkedAccount
                 ]);
 
         //4) Actually make the request 

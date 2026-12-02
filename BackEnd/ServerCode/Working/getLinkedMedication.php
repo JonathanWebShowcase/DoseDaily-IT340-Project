@@ -55,6 +55,8 @@ header("Content-Type: application/json");
 //5) Store linked patient's ID and create variable to hold data
     $linkedAccount = $_SESSION['linkedAccount'];
 
+    error_log("LINKED ACCOUNT: " . var_export($linkedAccount, true));
+
 //6) Retrieve medication information and dose tracking status
     try {
         $medications = getLinkedMeds($pdo, $linkedAccount);
@@ -69,6 +71,7 @@ header("Content-Type: application/json");
 
         exit;
         } else {
+            //NOT ERROR JUST NO MEDICATIONS
             serverReturn(217, true, "No Linked Medications Found");
         }
     } catch (PDOException $e) {
