@@ -112,6 +112,8 @@ EXPECTED OUTPUT
                 $_SESSION["firstname"] = $successDB["firstname"];
                 $_SESSION["type"] = $successDB["type"];
                 $_SESSION["userID"] = $successDB["id"];
+                $_SESSION["linkedAccount"] = $successDB["linkedID"];
+
 
                 serverReturn();
         }
