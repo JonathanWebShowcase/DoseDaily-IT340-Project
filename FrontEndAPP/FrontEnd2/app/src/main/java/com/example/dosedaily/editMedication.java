@@ -288,6 +288,11 @@ public class editMedication extends AppCompatActivity {
 
     }
 
+//D) Delete medication
+        public void deleteMed(View view){
+                deleteMedication();
+        }
+
 /*
 ====================================================================================================
                                     FUNCTIONS
@@ -354,7 +359,7 @@ public class editMedication extends AppCompatActivity {
             );
         }
 
-    //4) Method For Front end Reg Ex
+//3) Method For Front end Reg Ex
         public boolean dataValidation(String medicationName, int selectedDay){
             //Clear out error boxes at first
             errorMessageBOX.setText("");
@@ -388,5 +393,83 @@ public class editMedication extends AppCompatActivity {
             //return true is passed
             return true;
     }
+
+//4) Function for making the delete request
+        public void deleteMedication(){
+        //1) prepare the JSON to send
+                JSONObject deleteMED = new JSONObject();
+
+                try {
+                        deleteMED.put("medID", medicationID);
+                } catch (JSONException error){
+                        error.printStackTrace();
+                }
+
+
+        //1) make the request
+                UIhandler.showSpinner(loadingSpinner);
+                apiCall.makeServerCall("deleteMed.php", "POST", deleteMED, new httpHandler.ApiResponseHandler() {
+                            @Override
+                            public void onSuccess(JSONObject response) {
+                            //1) make the spinning wheel dissapear
+                                    UIhandler.hideSpinner(loadingSpinner);
+
+                            //2) creates new diolauge box
+                                    AlertDialog.Builder builder = new AlertDialog.Builder(editMedication.this);
+
+                                    //Set text for box
+                                    builder.setTitle("Success!");
+                                    builder.setMessage("Your medication was successfully deleted.");
+
+                                    //This prevents the user from interacting with the UI while the box is open
+                                    builder.setCancelable(false);
+
+                            //3) Pressing OK on the messege will run finish()
+                                    builder.setPositiveButton("OK", new DialogInterface.OnClickListener() {
+                                        @Override
+                                        public void onClick(DialogInterface dialog, int which) {
+                                        //1) onClick will prepare an intent to send the user back to the patient home
+                                                Intent movetoHome = new Intent(editMedication.this,
+                                                        HomePatient.class);
+
+                                        //2) clear activity stack
+                                                movetoHome.setFlags(
+                                                        //sets this the HomePatient as the new root of the tasks
+                                                        Intent.FLAG_ACTIVITY_NEW_TASK |
+                                                                //clears the previous stack so users cant go back
+                                                                Intent.FLAG_ACTIVITY_CLEAR_TASK
+                                                );
+
+                                        //3) Send then to home Patient
+                                                startActivity(movetoHome);
+                                        }
+                                    });
+
+                                    //Handle Showing the diolauge box
+                                    AlertDialog dialog = builder.create();
+                                    dialog.show();
+                            }
+                            @Override
+                            public void onError(int errorCode, String error) {
+                            //1) Check if the error is 401
+                                    if (errorCode == 401){
+                                            //Calls UIhandler to log them out and send them back to homescreen
+                                            UIhandler.sessionExpired(editMedication.this, apiCall );
+                                            return;
+                                    }
+                            //2) make the spinning wheel dissapear
+                                    UIhandler.hideSpinner(loadingSpinner);
+
+                                    //log error using the class
+                                    UIhandler.logError("editMedication.java", "deleteMedication()",errorCode, error);
+                            //3) Create the SnackBar error messege
+                                    UIhandler.showError(mainView, "Error Deleting Medication\nPlease try Again Later.");
+                            }
+
+                        }
+                );
+        }
+
+
 
 }
