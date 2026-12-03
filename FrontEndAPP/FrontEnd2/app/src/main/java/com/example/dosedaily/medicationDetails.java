@@ -1,6 +1,7 @@
 package com.example.dosedaily;
 
 import android.content.DialogInterface;
+import android.content.Intent;
 import android.os.Bundle;
 import android.view.View;
 import android.widget.ImageView;
@@ -181,6 +182,19 @@ public class medicationDetails extends AppCompatActivity {
                             }
                         }
                 );
+        }
+
+//C) user selects edit Medication
+        public void editMedication(View view){
+        //1) Prepare intent
+                Intent editMed = new Intent(
+                        medicationDetails.this,
+                        editMedication.class
+                );
+        //2) Put medication ID from page into the intent
+                editMed.putExtra("medID", medicationID);
+        //3) move the user to the page
+                startActivity(editMed);
         }
 
 /*

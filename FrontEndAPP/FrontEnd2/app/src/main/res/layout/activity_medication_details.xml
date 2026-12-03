@@ -138,6 +138,7 @@
 
             <Button
                 android:id="@+id/editMedication"
+                android:onClick="editMedication"
                 android:layout_width="0dp"
                 android:layout_height="match_parent"
                 android:layout_marginEnd="8dp"
