@@ -58,73 +58,73 @@ public class RegisterActivity extends AppCompatActivity {
         String typeInput;
 
 
-
-//2) Call OnCreate a Build In Android Lifecycle method that runs when the app is first booted on clients phone
-        @Override
-        protected void onCreate(Bundle savedInstanceState) {
-            super.onCreate(savedInstanceState);
-            WindowCompat.enableEdgeToEdge(getWindow());
-            setContentView(R.layout.activity_register);
-            /*
-                USED TO FIX THE KEYBOARD ISSUE
-
-                before the edge-edge tells android to render android elements like keyboard OVER the app
-
-                we used built in WindowInsetsListener that tells the XML to calculate the height of the kayboard and move the XML on top of it
-                it takes the height of the keyboard and automatically sets it as bottom padding effectivley moving it up above the kayboard
-
-             */
-            ScrollView scrollView = findViewById(R.id.scrollView);
-            ViewCompat.setOnApplyWindowInsetsListener(scrollView, (v, insets) -> {
-                Insets systemBars = insets.getInsets(WindowInsetsCompat.Type.systemBars());
-                Insets imeInsets = insets.getInsets(WindowInsetsCompat.Type.ime());
-
-                int bottomPadding = Math.max(imeInsets.bottom, systemBars.bottom);
-
-                v.setPadding(
-                        systemBars.left,
-                        systemBars.top,
-                        systemBars.right,
-                        bottomPadding
-                );
-
-                return insets;
-            });
-        //Assing XML inputs
-            //Assign reference to the root of the XML
-            mainView = findViewById(R.id.main);
-            apiCall = new httpHandler(this);
-
-            //Assign the Spinner
-            loadingSpinner = findViewById(R.id.loadingOverlay);
-
-        //Assign the INPUT XML references
-            firstNameBox = findViewById(R.id.firstNameInput);
-            lastNameBox = findViewById(R.id.lastNameInput);
-            emailBox = findViewById(R.id.emailInput);
-            passWordBox = findViewById(R.id.passInput);
-            confPassBox = findViewById(R.id.passConfInput);
-
-        //Assign the OUTPUT XML references
-            firstNameMessBox = findViewById(R.id.firstNameConfMess);
-            lastNameMessBox = findViewById(R.id.lastNameConfMess);
-            emailMessBox = findViewById(R.id.emailConfMess);
-            passMessBox = findViewById(R.id.passwordMess);
-            passConfMessBox = findViewById(R.id.passwordConfMess);
-            finalMessageBox = findViewById(R.id.bigErrorMessage);
-
-        //Assign Spinner XML reference
-            typeSpinner = findViewById(R.id.userTypeSpinner);
-        //we need to call the method for changing data here
-            chooseType();
-        }
-
 /*
 ==============================================================================================
                             EVENT PROCESSING
         - Handles Major Events of the script and calls helper functions below
 ==============================================================================================
  */
+//2) Call OnCreate a Build In Android Lifecycle method that runs when the app is first booted on clients phone
+        @Override
+        protected void onCreate(Bundle savedInstanceState) {
+        //Required XML initialization
+                super.onCreate(savedInstanceState);
+                WindowCompat.enableEdgeToEdge(getWindow());
+                setContentView(R.layout.activity_register);
+                        /*
+                            USED TO FIX THE KEYBOARD ISSUE
+
+                            before the edge-edge tells android to render android elements like keyboard OVER the app
+
+                            we used built in WindowInsetsListener that tells the XML to calculate the height of the kayboard and move the XML on top of it
+                            it takes the height of the keyboard and automatically sets it as bottom padding effectivley moving it up above the kayboard
+
+                         */
+                ScrollView scrollView = findViewById(R.id.scrollView);
+                ViewCompat.setOnApplyWindowInsetsListener(scrollView, (v, insets) -> {
+                    Insets systemBars = insets.getInsets(WindowInsetsCompat.Type.systemBars());
+                    Insets imeInsets = insets.getInsets(WindowInsetsCompat.Type.ime());
+
+                    int bottomPadding = Math.max(imeInsets.bottom, systemBars.bottom);
+
+                    v.setPadding(
+                            systemBars.left,
+                            systemBars.top,
+                            systemBars.right,
+                            bottomPadding
+                    );
+
+                    return insets;
+                });
+
+        //1) Assing XML inputs and important variables
+                //Assign reference to the root of the XML
+                mainView = findViewById(R.id.main);
+                apiCall = new httpHandler(this);
+
+                //Assign the Spinner
+                loadingSpinner = findViewById(R.id.loadingOverlay);
+
+                //Assign the INPUT XML references
+                firstNameBox = findViewById(R.id.firstNameInput);
+                lastNameBox = findViewById(R.id.lastNameInput);
+                emailBox = findViewById(R.id.emailInput);
+                passWordBox = findViewById(R.id.passInput);
+                confPassBox = findViewById(R.id.passConfInput);
+
+                //Assign the OUTPUT XML references
+                firstNameMessBox = findViewById(R.id.firstNameConfMess);
+                lastNameMessBox = findViewById(R.id.lastNameConfMess);
+                emailMessBox = findViewById(R.id.emailConfMess);
+                passMessBox = findViewById(R.id.passwordMess);
+                passConfMessBox = findViewById(R.id.passwordConfMess);
+                finalMessageBox = findViewById(R.id.bigErrorMessage);
+
+                //Assign Spinner XML reference
+                typeSpinner = findViewById(R.id.userTypeSpinner);
+                //we need to call the method for changing data here
+                chooseType();
+        }
 
 //A) Register Button clicked
         public void registerClicked(View view) {
@@ -156,7 +156,7 @@ public class RegisterActivity extends AppCompatActivity {
 ==============================================================================================
  */
 
-//1) Method that controls the spinner and which option the user chose
+//1) Function that controls the spinner and which option the user chose
         public void chooseType(){
                 //tell java to listen to the OnItemSelectedListener for the spinner which only runs when the item inside the spinner has been changed
                 //The AdapterView is a built in thing within java for android that gives us methods we need to make things happen. By using new we are creating an instance of this without needing a variable of it
@@ -184,50 +184,6 @@ public class RegisterActivity extends AppCompatActivity {
 //2) Method that handles moving the user from activity
         public void moveActivities(JSONObject response){
 
-            /*
-                Expected response SAME FOR REGISTER
-                {
-                    "firstname" => y,
-                    "userID" = z,
-                    "type" => a
-                }
-
-             */
-            //Grab the data from the JSON
-            String type = response.optString("type");
-            //decide which activity to load
-            if(type.equals("patient")){
-                //make the intent to move to the patient home activity
-                Intent patientLogin = new Intent(
-                        RegisterActivity.this,
-                        HomePatient.class
-                );
-                //We need to set up flags which tells android to clear the activity stack before this so users cant go backwards
-                patientLogin.setFlags(
-                        //sets this the HomePatient as the new root of the tasks
-                        Intent.FLAG_ACTIVITY_NEW_TASK |
-                        //clears the previous stack so users cant go back
-                        Intent.FLAG_ACTIVITY_CLEAR_TASK
-                );
-                //actually calls the thing
-                startActivity(patientLogin);
-            }
-            if(type.equals("caregiver")){
-                //make the intent to move to the patient home activity
-                Intent caregiverLogin = new Intent(
-                        RegisterActivity.this,
-                        HomeCaregiver.class
-                );
-                //We need to set up flags which tells android to clear the activity stack before this so users cant go backwards
-                caregiverLogin.setFlags(
-                        //sets this the caregiver Page as the new root of the tasks
-                        Intent.FLAG_ACTIVITY_NEW_TASK |
-                        //clears the previous stack so users cant go back
-                        Intent.FLAG_ACTIVITY_CLEAR_TASK
-                );
-
-                startActivity(caregiverLogin);
-            }
         }
 
 //3) Validate User input
@@ -313,10 +269,7 @@ public class RegisterActivity extends AppCompatActivity {
         //show spinning wheel
                 UIhandler.showSpinner(loadingSpinner);
 
-        //1) Initialize the apiHandler and JSON
-                httpHandler apiCall = new httpHandler(this);
-
-                //Initialize JSON with the request
+        //1) Initialize JSON with the request
                 JSONObject userInfo = new JSONObject();
 
         //2) populate JSON (JAVA demands try catch for everything because compiled)
@@ -337,9 +290,26 @@ public class RegisterActivity extends AppCompatActivity {
                             public void onSuccess(JSONObject response) {
                             //Hide spinner
                                     UIhandler.hideSpinner(loadingSpinner);
-        //4) Move User to the home page on successfull login
-                                    moveActivities(response);
+        //4) Move User to Code Page on success
+                            //1) prepare intent
+                                    Intent codePage = new Intent(
+                                            RegisterActivity.this,
+                                            confirmRegistrationCode.class
+                                    );
+
+                            //2) Set flags to wipe activity stack
+                                    codePage.setFlags(
+                                            //sets this the HomePatient as the new root of the tasks
+                                            Intent.FLAG_ACTIVITY_NEW_TASK |
+                                                    //clears the previous stack so users cant go back
+                                                    Intent.FLAG_ACTIVITY_CLEAR_TASK
+                                    );
+
+                            //3) send email with intent and move user
+                                    codePage.putExtra("email", emailInput);
+                                    startActivity(codePage);
                             }
+        //5) Display and log Error
                             @Override
                             public void onError(int errorCode, String error) {
                             //hide spinner
@@ -351,9 +321,10 @@ public class RegisterActivity extends AppCompatActivity {
                             //2) if the error is 409 meaning the email already exists give a proper response ot the user
                                     if (errorCode == 409){
                                         emailMessBox.setText("Email Already In Use");
-                                    } else{
-                                        UIhandler.logError("RegisterActivity.Java", "registerAPIcaller", errorCode, error);
                                     }
+                            //3) Log Error and Show Error
+                                    UIhandler.logError("RegisterActivity.Java", "registerAPIcaller", errorCode, error);
+                                    UIhandler.showError(mainView, "Error Registering User\nPlease Try Again Later");
                             }
                         }
                 );

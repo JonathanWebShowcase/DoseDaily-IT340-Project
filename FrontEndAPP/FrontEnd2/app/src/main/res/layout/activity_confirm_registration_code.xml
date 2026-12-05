@@ -1,0 +1,143 @@
+<?xml version="1.0" encoding="utf-8"?>
+<androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:id="@+id/main"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    tools:context=".LoginActivity">
+
+    <ImageView
+        android:id="@+id/medicationImage"
+        android:layout_width="93dp"
+        android:layout_height="93dp"
+        android:contentDescription="Medication image"
+        android:scaleType="centerCrop"
+        android:src="@drawable/logotemp"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toTopOf="parent"
+        app:layout_constraintVertical_bias="0.054" />
+
+
+    <EditText
+        android:id="@+id/codeInput"
+
+        android:layout_width="356dp"
+        android:layout_height="47dp"
+
+        android:background="@drawable/rounded_input"
+
+        android:elevation="4dp"
+        android:fontFamily="@font/nunitosansreal"
+        android:gravity="left|center"
+        android:hint="Enter Code"
+        android:paddingStart="12dp"
+        android:textColor="#000000"
+
+
+        android:textFontWeight="450"
+        android:textSize="14sp"
+        app:cornerRadius="20dp"
+
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintHorizontal_bias="0.49"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toBottomOf="@+id/medicationImage"
+        app:layout_constraintVertical_bias="0.131" />
+
+    <TextView
+        android:id="@+id/errorTextView"
+        android:layout_width="292dp"
+
+        android:layout_height="229dp"
+        android:fontFamily="@font/nunitosansreal"
+        android:gravity="start"
+
+        android:textColor="#eb0c0f"
+        android:textFontWeight="450"
+        android:textSize="15sp"
+
+        app:cornerRadius="12dp"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintHorizontal_bias="0.495"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toBottomOf="@+id/codeInput" />
+
+    <LinearLayout
+        android:layout_width="358dp"
+        android:layout_height="62dp"
+        android:layout_marginBottom="16dp"
+
+        android:gravity="center"
+        android:orientation="horizontal"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent">
+
+        <Button
+            android:id="@+id/resendCodeID"
+            android:onClick="resendCode"
+            android:layout_width="0dp"
+            android:layout_height="match_parent"
+            android:layout_marginEnd="8dp"
+            android:layout_weight="1"
+            android:backgroundTint="#7bc9bf"
+            android:gravity="center"
+            android:drawableLeft="@drawable/mail"
+            android:drawablePadding="8dp"
+            android:text="Resend Code"
+            android:textColor="#000000"
+            android:textSize="16sp"
+            app:cornerRadius="12dp" />
+
+        <Button
+            android:id="@+id/verifyCodeID"
+            android:onClick="verifyCode"
+            android:layout_width="0dp"
+            android:layout_height="match_parent"
+            android:layout_marginStart="8dp"
+            android:layout_weight="1"
+            android:backgroundTint="#5bb821"
+            android:gravity="center"
+            android:drawableLeft="@drawable/check"
+            android:drawablePadding="8dp"
+            android:text="Verify Code"
+            android:textColor="#f2f2f2"
+            android:textSize="15sp"
+            app:cornerRadius="12dp" />
+
+    </LinearLayout>
+
+    <FrameLayout
+        android:id="@+id/loadingOverlay"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:background="#80000000"
+        android:clickable="true"
+        android:focusable="true"
+        android:elevation="12dp"
+        android:visibility="gone">
+
+        <!-- Centered white box -->
+        <androidx.cardview.widget.CardView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_gravity="center"
+            app:cardBackgroundColor="@android:color/white"
+            app:cardCornerRadius="12dp"
+            app:cardElevation="6dp">
+
+            <ProgressBar
+                android:id="@+id/loadingSpinner"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_margin="80dp" />
+
+        </androidx.cardview.widget.CardView>
+
+    </FrameLayout>
+
+</androidx.constraintlayout.widget.ConstraintLayout>
