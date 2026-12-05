@@ -1,3 +1,5 @@
 #no connection 
 
 connection.php
+cookieManager.php
+emailHandler.php
